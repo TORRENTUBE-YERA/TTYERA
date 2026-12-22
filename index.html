@@ -99,12 +99,47 @@ button.sm{padding:.5rem .85rem;font-size:.83rem}
 .status.err{color:var(--err)}
 .status.warn{color:var(--warn)}
 
-/* ---------- GRID DE RESULTADOS ---------- */
+/* ---------- SKELETON LOADER ---------- */
 .grid{
   display:grid;
   grid-template-columns:repeat(auto-fill, minmax(180px, 1fr));
   gap:1rem;
 }
+.skeleton-card{
+  background:#0a1119;
+  border:1px solid var(--line2);
+  border-radius:11px;
+  overflow:hidden;
+  display:flex;flex-direction:column;
+}
+.skeleton-poster{
+  aspect-ratio:2/3;
+  background:linear-gradient(90deg, #0f1620 25%, #1a2535 50%, #0f1620 75%);
+  background-size:200% 100%;
+  animation:shimmer 1.5s infinite;
+}
+.skeleton-info{padding:.7rem .8rem}
+.skeleton-title{
+  height:1em;width:80%;
+  background:linear-gradient(90deg, #0f1620 25%, #1a2535 50%, #0f1620 75%);
+  background-size:200% 100%;
+  animation:shimmer 1.5s infinite;
+  border-radius:4px;
+  margin-bottom:.5rem;
+}
+.skeleton-meta{
+  height:.7em;width:50%;
+  background:linear-gradient(90deg, #0f1620 25%, #1a2535 50%, #0f1620 75%);
+  background-size:200% 100%;
+  animation:shimmer 1.5s infinite;
+  border-radius:4px;
+}
+@keyframes shimmer{
+  0%{background-position:200% 0}
+  100%{background-position:-200% 0}
+}
+
+/* ---------- RESULTADOS ---------- */
 .result{
   background:#0a1119;
   border:1px solid var(--line2);
@@ -265,6 +300,7 @@ video{width:100%;height:100%;display:block;background:#000}
     <span class="tagline">Una weaita pa ver weaitas, yera</span>
   </div>
   <div class="header-actions">
+    <button class="ghost sm" id="randomBtn">🎲 Sorpréndeme</button>
     <button class="ghost sm" id="historyBtn">Historial</button>
   </div>
 </header>
@@ -324,16 +360,38 @@ video{width:100%;height:100%;display:block;background:#000}
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
 <script>
 // ============ CONFIG ============
-// APIs públicas de agregadores (formato MacCMS). Si alguna cae, las demás siguen.
+// Lista amplia de APIs MacCMS (más de 30 fuentes). Algunas pueden fallar; el código lo maneja.
 const APIS = [
-  { name: 'Heimuer', url: 'https://json.heimuer.xyz/api.php/provide/vod/' },
-  { name: 'FFZY',    url: 'https://api.ffzyapi.com/api.php/provide/vod/' },
-  { name: 'LZI',     url: 'https://cj.lziapi.com/api.php/provide/vod/' },
-  { name: 'Wujin',   url: 'https://api.wujinapi.me/api.php/provide/vod/' },
-  { name: 'iKun',    url: 'https://api.ikunzyapi.com/api.php/provide/vod/' },
-  { name: 'Hongniu', url: 'https://api.hongniuzy2.com/api.php/provide/vod/' },
-  { name: 'Wolong',  url: 'https://collect.wolongzyw.com/api.php/provide/vod/' },
-  { name: 'Ruyi',    url: 'https://cj.rycjapi.com/api.php/provide/vod/' },
+  { name: '无尽资源', url: 'https://api.wujinapi.me/api.php/provide/vod' },
+  { name: '旺旺短剧', url: 'https://wwzy.tv/api.php/provide/vod' },
+  { name: '旺旺资源', url: 'https://api.wwzy.tv/api.php/provide/vod' },
+  { name: '暴风资源', url: 'https://bfzyapi.com/api.php/provide/vod' },
+  { name: '极速资源', url: 'https://jszyapi.com/api.php/provide/vod' },
+  { name: '樱花资源', url: 'https://m3u8.apiyhzy.com/api.php/provide/vod' },
+  { name: '猫眼资源', url: 'https://api.maoyanapi.top/api.php/provide/vod' },
+  { name: '电影天堂', url: 'http://caiji.dyttzyapi.com/api.php/provide/vod' },
+  { name: '红牛资源', url: 'https://www.hongniuzy2.com/api.php/provide/vod' },
+  { name: '索尼资源', url: 'https://suoniapi.com/api.php/provide/vod' },
+  { name: '茅台资源', url: 'https://caiji.maotaizy.cc/api.php/provide/vod' },
+  { name: '虎牙资源', url: 'https://www.huyaapi.com/api.php/provide/vod' },
+  { name: '豪华资源', url: 'https://hhzyapi.com/api.php/provide/vod' },
+  { name: '速播资源', url: 'https://subocaiji.com/api.php/provide/vod' },
+  { name: '卧龙资源', url: 'https://wolongzyw.com/api.php/provide/vod' },
+  { name: '魔爪资源', url: 'https://mozhuazy.com/api.php/provide/vod' },
+  { name: '黑木耳', url: 'https://json.heimuer.xyz/api.php/provide/vod' },
+  { name: '最大资源', url: 'http://zuidazy.me/api.php/provide/vod' },
+  { name: '天涯资源', url: 'https://tyyszy.com/api.php/provide/vod' },
+  { name: '森林资源', url: 'https://beiyong.slapibf.com/api.php/provide/vod' },
+  { name: '星光影库', url: 'https://xkykmovie.com/api/maccms' },
+  { name: 'LZI', url: 'https://cj.lziapi.com/api.php/provide/vod' },
+  { name: 'iKun', url: 'https://api.ikunzyapi.com/api.php/provide/vod' },
+  { name: 'Ruyi', url: 'https://cj.rycjapi.com/api.php/provide/vod' },
+  { name: '360资源', url: 'https://360zy.com/api.php/provide/vod' },
+  { name: 'OK资源', url: 'https://okzy.tv/api.php/provide/vod' },
+  { name: '墨斗资源', url: 'https://www.mdzyapi.com/api.php/provide/vod/' },
+  { name: 'UKU资源', url: 'https://api.ukuapi88.com/api.php/provide/vod' },
+  { name: '快车资源', url: 'https://caiji.kuaichezy.org/api.php/provide/vod' },
+  { name: '1080资源', url: 'https://api.1080zyku.com/inc/api_mac10.php' },
 ];
 
 // ============ ESTADO ============
@@ -355,7 +413,7 @@ const els = {
   detailCard: $('detailCard'), detailContent: $('detailContent'), backBtn: $('backBtn'),
   player: $('player'), overlay: $('overlay'), nowPlaying: $('nowPlaying'),
   queueCard: $('queueCard'), queue: $('queue'),
-  historyBtn: $('historyBtn'), toast: $('toast'),
+  historyBtn: $('historyBtn'), randomBtn: $('randomBtn'), toast: $('toast'),
 };
 
 // ============ UTILIDADES ============
@@ -472,6 +530,21 @@ async function searchAll(q) {
 }
 
 // ============ RENDER RESULTADOS ============
+function renderSkeleton() {
+  els.resultsCard.style.display = 'block';
+  els.resultsLabel.textContent = 'Buscando...';
+  const skeletons = Array(12).fill().map(() => `
+    <div class="skeleton-card">
+      <div class="skeleton-poster"></div>
+      <div class="skeleton-info">
+        <div class="skeleton-title"></div>
+        <div class="skeleton-meta"></div>
+      </div>
+    </div>
+  `).join('');
+  els.results.innerHTML = skeletons;
+}
+
 function renderResults() {
   const items = state.results;
   els.resultsCard.style.display = 'block';
@@ -481,7 +554,7 @@ function renderResults() {
     return;
   }
   els.results.innerHTML = items.map((it, i) => {
-    const poster = it.vod_pic ? `<img src="${escapeHtml(it.vod_pic)}" onerror="this.style.display='none'" alt="">` : '';
+    const poster = it.vod_pic ? `<img src="${escapeHtml(it.vod_pic)}" onerror="this.style.display='none'" alt="" loading="lazy">` : '';
     const badge = it.vod_remarks ? `<span class="badge">${escapeHtml(it.vod_remarks)}</span>` : '';
     const meta = [];
     if (it.vod_year) meta.push(escapeHtml(it.vod_year));
@@ -588,7 +661,6 @@ function markEpisodePlaying(lineIdx, epIdx) {
 function playUrl(url, title) {
   if (!url) return;
   const player = els.player;
-  // limpiar HLS anterior
   if (state.hls) { try { state.hls.destroy(); } catch {} state.hls = null; }
 
   els.nowPlaying.textContent = title;
@@ -625,7 +697,6 @@ function playUrl(url, title) {
     els.overlay.innerHTML = '<div><span class="icon">▶</span><div>Pulsa play para reproducir</div></div>';
   });
 
-  // guardar historial
   saveHistory({ url, title, ts: Date.now() });
 }
 
@@ -633,7 +704,6 @@ function playUrl(url, title) {
 let queueSeq = 0;
 
 function addToQueue({ url, title, source }) {
-  // Evitar duplicados exactos
   if (state.queue.some(q => q.url === url)) return;
   const item = { id: ++queueSeq, url, title, source: source || '', state: 'En cola' };
   state.queue.push(item);
@@ -724,7 +794,7 @@ els.searchBtn.onclick = async () => {
   const q = els.searchInput.value.trim();
   if (!q) return;
   els.detailCard.style.display = 'none';
-  els.resultsCard.style.display = 'none';
+  renderSkeleton();
   els.searchStatus.textContent = `Buscando "${q}" en ${APIS.length} fuentes...`;
   els.searchStatus.className = 'status';
   els.searchBtn.disabled = true;
@@ -739,6 +809,7 @@ els.searchBtn.onclick = async () => {
   } catch (e) {
     els.searchStatus.textContent = 'Error: ' + e.message;
     els.searchStatus.className = 'status err';
+    els.resultsCard.style.display = 'none';
   } finally {
     els.searchBtn.disabled = false;
   }
@@ -754,6 +825,13 @@ els.backBtn.onclick = () => {
 };
 
 els.historyBtn.onclick = showHistory;
+
+els.randomBtn.onclick = () => {
+  const terms = ['2025', 'acción', 'comedia', 'ciencia ficción', 'terror', 'animación', 'drama', 'aventura'];
+  const randomTerm = terms[Math.floor(Math.random() * terms.length)];
+  els.searchInput.value = randomTerm;
+  els.searchBtn.click();
+};
 
 document.addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT') return;
