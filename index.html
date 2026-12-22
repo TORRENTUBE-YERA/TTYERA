@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Onda TorrenTube</title>
+<style>
+:root{
+  --bg:#0a0e14; --card:#131a24; --line:#1f2a37; --text:#e6edf3;
+  --muted:#8b949e; --accent:#00e0b8; --accent2:#3b82f6; --warn:#f59e0b; --err:#ef4444;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+header{padding:1.2rem 2rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(10,14,20,.85);backdrop-filter:blur(10px);z-index:10}
+header h1{font-size:1.4rem;font-weight:600;letter-spacing:-.02em}
+header h1 span{color:var(--accent)}
+header .dot{width:8px;height:8px;border-radius:50%;background:var(--err);display:inline-block;margin-right:6px}
+header .dot.ok{background:var(--accent)}
+main{max-width:1100px;margin:0 auto;padding:2rem 1.5rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.5rem;margin-bottom:1.25rem}
+.row{display:flex;gap:.75rem;flex-wrap:wrap}
+input[type=text],input[type=password]{flex:1;min-width:200px;background:#0d1117;border:1px solid var(--line);color:var(--text);padding:.8rem 1rem;border-radius:9px;font-size:.95rem;font-family:inherit}
+input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,224,184,.15)}
+button{background:var(--accent);color:#0a0e14;border:0;padding:.8rem 1.2rem;border-radius:9px;font-weight:600;cursor:pointer;font-size:.95rem;transition:.15s}
+button:hover{filter:brightness(1.1)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+button.ghost:hover{border-color:var(--accent);color:var(--accent)}
+button.sm{padding:.5rem .8rem;font-size:.85rem}
+label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:.35rem;text-transform:uppercase;letter-spacing:.05em}
+.status{font-size:.85rem;color:var(--muted);margin-top:.75rem}
+.status.ok{color:var(--accent)}
+.status.err{color:var(--err)}
+.status.warn{color:var(--warn)}
+
+.player-wrap{position:relative;background:#000;border-radius:14px;overflow:hidden;aspect-ratio:16/9;margin-bottom:1rem}
+video{width:100%;height:100%;display:block;background:#000}
+.player-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);color:var(--text);font-size:1rem;text-align:center;padding:1rem;pointer-events:none;transition:opacity .3s}
+.player-overlay.hidden{opacity:0}
+
+.player-info{display:flex;gap:1rem;flex-wrap:wrap;align-items:center;font-size:.85rem;color:var(--muted);margin-bottom:1rem}
+.player-info .pill{background:#0d1117;border:1px solid var(--line);padding:.35rem .7rem;border-radius:20px;font-family:ui-monospace,monospace;font-size:.8rem}
+.progress{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin-top:.5rem}
+.progress>div{height:100%;background:var(--accent);width:0;transition:width .25s}
+
+.sub-row{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;margin-top:1rem}
+.sub-row select{background:#0d1117;border:1px solid var(--line);color:var(--text);padding:.6rem .8rem;border-radius:9px;font-size:.9rem;min-width:220px;flex:1}
+
+.queue-item{display:flex;align-items:center;gap:.75rem;padding:.85rem .5rem;border-bottom:1px solid var(--line)}
+.queue-item:last-child{border-bottom:0}
+.queue-item .idx{color:var(--muted);font-family:ui-monospace,monospace;font-size:.85rem;min-width:1.5rem}
+.queue-item .body{flex:1;min-width:0}
+.queue-item .name{font-size:.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.queue-item .meta{font-size:.75rem;color:var(--muted);margin-top:2px;font-family:ui-monospace,monospace}
+.queue-item .state{font-size:.75rem;padding:.25rem .6rem;border-radius:12px;background:#0d1117;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.queue-item.playing .state{color:var(--accent);border-color:var(--accent)}
+.queue-item.done .state{color:var(--accent2)}
+.queue-item .actions{display:flex;gap:.35rem}
+.empty{text-align:center;color:var(--muted);padding:2rem;font-size:.9rem}
+
+details{margin-top:1rem}
+details summary{cursor:pointer;color:var(--muted);font-size:.85rem;padding:.5rem 0}
+details summary:hover{color:var(--text)}
+details .help{font-size:.85rem;color:var(--muted);line-height:1.7;padding:1rem;background:#0d1117;border-radius:9px;margin-top:.5rem}
+details code{background:#000;padding:.15rem .4rem;border-radius:4px;font-family:ui-monospace,monospace;font-size:.85em;color:var(--accent)}
+
+.toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);background:var(--card);border:1px solid var(--line);padding:.8rem 1.2rem;border-radius:9px;font-size:.9rem;box-shadow:0 8px 24px rgba(0,0,0,.5);opacity:0;transition:.3s;pointer-events:none;z-index:100}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<header>
+  <h1><span>Onda</span> TorrenTube</h1>
+  <div class="status" id="swStatus"><span class="dot"></span>Comprobando motor…</div>
+</header>
+
+<main>
+
+  <!-- Añadir torrent -->
+  <section class="card">
+    <label>Añadir magnet link o URL .torrent</label>
+    <div class="row">
+      <input type="text" id="magnetInput" placeholder="magnet:?xt=urn:btih:...">
+      <button id="addBtn">Añadir a la cola</button>
+    </div>
+    <div class="status" id="addStatus"></div>
+  </section>
+
+  <!-- Reproductor -->
+  <section class="card">
+    <div class="player-wrap">
+      <video id="player" controls playsinline crossorigin="anonymous"></video>
+      <div class="player-overlay" id="overlay">Pega un magnet y pulsa «Añadir»</div>
+    </div>
+    <div class="player-info">
+      <span class="pill" id="nowPlaying">— sin reproducción —</span>
+      <span class="pill" id="stats">↓ 0 KB/s · 0%</span>
+    </div>
+    <div class="progress"><div id="progressBar"></div></div>
+
+    <div class="sub-row">
+      <label style="margin:0">Subtítulos</label>
+      <select id="subSelect" disabled><option value="">— Sin subtítulos —</option></select>
+      <button class="ghost sm" id="subSearchBtn" disabled>Buscar</button>
+    </div>
+    <div class="status" id="subStatus"></div>
+  </section>
+
+  <!-- Cola -->
+  <section class="card">
+    <label>Cola de reproducción</label>
+    <div id="queue"><div class="empty">La cola está vacía</div></div>
+  </section>
+
+  <details>
+    <summary>⚙️ Configuración de subtítulos (OpenSubtitles)</summary>
+    <div class="help">
+      Para búsqueda automática de subtítulos necesitas una <strong>API Key gratuita</strong> de
+      <a href="https://www.opensubtitles.com" target="_blank" style="color:var(--accent)">opensubtitles.com</a>.<br>
+      Regístrate, ve a tu perfil → <em>API Key</em>, y pégala aquí. Opcionalmente tus credenciales para descargar.<br><br>
+      <input type="text" id="osKey" placeholder="API Key" style="margin-bottom:.5rem;width:100%">
+      <div class="row">
+        <input type="text" id="osUser" placeholder="Usuario (opcional)" style="flex:1">
+        <input type="password" id="osPass" placeholder="Contraseña (opcional)" style="flex:1">
+        <button class="sm" id="osSave">Guardar</button>
+      </div>
+      <div class="status" id="osStatus"></div>
+    </div>
+  </details>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import WebTorrent from 'https://esm.sh/webtorrent@2.4.1';
+
+// ============ ESTADO ============
+const state = {
+  client: new WebTorrent(),
+  queue: [],           // {id, magnet, torrent, file, name, size, state, progress, speed}
+  current: null,
+  swReady: false,
+  osKey: localStorage.getItem('os_key') || '',
+  osUser: localStorage.getItem('os_user') || '',
+  osPass: localStorage.getItem('os_pass') || '',
+};
+
+// ============ DOM ============
+const $ = id => document.getElementById(id);
+const els = {
+  player: $('player'), overlay: $('overlay'), magnetInput: $('magnetInput'),
+  addBtn: $('addBtn'), addStatus: $('addStatus'), queue: $('queue'),
+  nowPlaying: $('nowPlaying'), stats: $('stats'), progressBar: $('progressBar'),
+  subSelect: $('subSelect'), subSearchBtn: $('subSearchBtn'), subStatus: $('subStatus'),
+  swStatus: $('swStatus'), toast: $('toast'),
+  osKey: $('osKey'), osUser: $('osUser'), osPass: $('osPass'), osSave: $('osSave'), osStatus: $('osStatus')
+};
+
+// ============ UTILIDADES ============
+function toast(msg, ms = 2600) {
+  els.toast.textContent = msg;
+  els.toast.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => els.toast.classList.remove('show'), ms);
+}
+
+function fmtSize(b) {
+  if (!b) return '0 B';
+  const u = ['B','KB','MB','GB','TB'];
+  const i = Math.floor(Math.log(b) / Math.log(1024));
+  return (b / Math.pow(1024, i)).toFixed(1) + ' ' + u[i];
+}
+
+function fmtSpeed(bps) {
+  if (!bps) return '0 KB/s';
+  return fmtSize(bps) + '/s';
+}
+
+function isVideo(name) {
+  return /\.(mp4|webm|mkv|mov|avi|m4v)$/i.test(name);
+}
+
+// ============ SERVICE WORKER ============
+async function initSW() {
+  if (!('serviceWorker' in navigator)) {
+    els.swStatus.innerHTML = '<span class="dot"></span>Sin Service Worker (navegador viejo)';
+    return false;
+  }
+  try {
+    await navigator.serviceWorker.register('./sw.min.js', { scope: './' });
+    await navigator.serviceWorker.ready;
+    state.swReady = true;
+    els.swStatus.innerHTML = '<span class="dot ok"></span>Motor listo';
+    return true;
+  } catch (e) {
+    console.error('SW error:', e);
+    els.swStatus.innerHTML = '<span class="dot"></span>Falta sw.min.js (ver README)';
+    return false;
+  }
+}
+
+// ============ COLA ============
+let queueSeq = 0;
+
+function renderQueue() {
+  if (state.queue.length === 0) {
+    els.queue.innerHTML = '<div class="empty">La cola está vacía</div>';
+    return;
+  }
+  els.queue.innerHTML = state.queue.map((q, i) => `
+    <div class="queue-item ${state.current === q ? 'playing' : ''} ${q.state === 'Completado' ? 'done' : ''}" data-id="${q.id}">
+      <span class="idx">${i + 1}</span>
+      <div class="body">
+        <div class="name" title="${q.name}">${q.name}</div>
+        <div class="meta">${fmtSize(q.size)} · ${q.state}</div>
+      </div>
+      <span class="state">${state.current === q ? '▶ Reproduciendo' : q.state}</span>
+      <div class="actions">
+        <button class="ghost sm" data-act="play" data-id="${q.id}" title="Reproducir">▶</button>
+        <button class="ghost sm" data-act="remove" data-id="${q.id}" title="Quitar">✕</button>
+      </div>
+    </div>
+  `).join('');
+
+  els.queue.querySelectorAll('button').forEach(btn => {
+    btn.onclick = () => {
+      const id = btn.dataset.id;
+      if (btn.dataset.act === 'remove') removeFromQueue(id);
+      if (btn.dataset.act === 'play') {
+        const item = state.queue.find(q => q.id === id);
+        if (item && item.file) playItem(item);
+      }
+    };
+  });
+}
+
+function removeFromQueue(id) {
+  const idx = state.queue.findIndex(q => q.id === id);
+  if (idx === -1) return;
+  const [item] = state.queue.splice(idx, 1);
+  if (item.torrent && item.torrent.destroy) {
+    try { item.torrent.destroy(); } catch {}
+  }
+  if (state.current === item) {
+    state.current = null;
+    els.player.pause();
+    els.player.removeAttribute('src');
+    els.player.load();
+    playNext();
+  }
+  renderQueue();
+}
+
+function addToQueue(magnet) {
+  const id = ++queueSeq;
+  const item = {
+    id, magnet, name: 'Obteniendo metadatos…', size: 0,
+    state: 'Cargando…', progress: 0, speed: 0,
+    torrent: null, file: null,
+  };
+  state.queue.push(item);
+  renderQueue();
+
+  try {
+    const torrent = state.client.add(magnet, t => {
+      // Buscar archivo de video
+      const videoFiles = t.files.filter(f => isVideo(f.name));
+      if (videoFiles.length === 0) {
+        item.state = 'Sin video';
+        item.name = t.name;
+        renderQueue();
+        return;
+      }
+      // Preferir el más grande si hay varios
+      const file = videoFiles.sort((a, b) => b.length - a.length)[0];
+      item.torrent = t;
+      item.file = file;
+      item.name = file.name;
+      item.size = file.length;
+      item.state = 'En cola';
+      renderQueue();
+      toast('Torrent listo: ' + file.name);
+      if (!state.current) playNext();
+    });
+
+    torrent.on('error', err => {
+      item.state = 'Error';
+      item.name = err.message || 'Error del torrent';
+      renderQueue();
+    });
+
+    torrent.on('download', () => {
+      item.progress = torrent.progress;
+      item.speed = torrent.downloadSpeed;
+      if (state.current === item) updateStats();
+      renderQueue();
+    });
+
+  } catch (e) {
+    item.state = 'Error';
+    item.name = e.message;
+    renderQueue();
+  }
+}
+
+// ============ REPRODUCCIÓN ============
+function playNext() {
+  const next = state.queue.find(q => q.file && q.state === 'En cola');
+  if (!next) {
+    els.overlay.classList.remove('hidden');
+    els.overlay.textContent = 'Cola vacía — añade otro torrent';
+    els.nowPlaying.textContent = '— sin reproducción —';
+    return;
+  }
+  playItem(next);
+}
+
+async function playItem(item) {
+  if (state.current === item && !els.player.paused) return;
+
+  // Detener el anterior
+  if (state.current && state.current !== item) {
+    state.current.state = 'En cola';
+    state.current = null;
+  }
+
+  state.current = item;
+  item.state = 'Reproduciendo';
+  els.nowPlaying.textContent = item.name;
+  renderQueue();
+  els.subSelect.disabled = true;
+  els.subSelect.innerHTML = '<option value="">— Buscando subtítulos… —</option>';
+  els.subStatus.textContent = '';
+  els.subSearchBtn.disabled = true;
+
+  // Cargar en el reproductor
+  try {
+    if (state.swReady) {
+      const url = item.file.streamURL;
+      if (url) {
+        els.player.src = url;
+        els.player.load();
+        await els.player.play().catch(e => {
+          console.warn('Autoplay bloqueado:', e);
+          els.overlay.classList.remove('hidden');
+          els.overlay.textContent = 'Pulsa ▶ para reproducir';
+        });
+        els.overlay.classList.add('hidden');
+      } else {
+        throw new Error('streamURL vacío');
+      }
+    } else {
+      throw new Error('SW no disponible');
+    }
+  } catch (e) {
+    els.overlay.classList.remove('hidden');
+    els.overlay.textContent = 'No se puede transmitir este torrent (necesitas sw.min.js y un códec compatible)';
+    console.error(e);
+    toast('Error: ' + e.message, 4000);
+  }
+
+  // Subtítulos automáticos: primero busca dentro del torrent
+  const subsInTorrent = item.torrent.files.filter(f => /\.(srt|vtt)$/i.test(f.name));
+  if (subsInTorrent.length > 0) {
+    attachTorrentSubtitle(subsInTorrent[0]);
+  } else {
+    // Si hay API key, buscar en OpenSubtitles
+    if (state.osKey && item.file) {
+      searchSubtitles(item.file);
+    } else {
+      els.subSelect.innerHTML = '<option value="">— Sin subtítulos (configura API Key) —</option>';
+    }
+  }
+  els.subSearchBtn.disabled = false;
+}
+
+function updateStats() {
+  const cur = state.current;
+  if (!cur) return;
+  const pct = Math.round((cur.torrent?.progress || 0) * 100);
+  els.stats.textContent = `↓ ${fmtSpeed(cur.speed)} · ${pct}%`;
+  els.progressBar.style.width = pct + '%';
+}
+
+els.player.addEventListener('ended', () => {
+  if (state.current) {
+    state.current.state = 'Completado';
+    state.current = null;
+  }
+  playNext();
+});
+
+els.player.addEventListener('error', () => {
+  toast('Error de reproducción: códec no soportado o torrent sin peers', 4000);
+});
+
+// ============ SUBTÍTULOS ============
+async function attachTorrentSubtitle(file) {
+  try {
+    const blob = await file.renderTo ? null : null; // placeholder
+    // Leer el archivo desde el torrent (WebTorrent lo descarga)
+    const buf = await file.arrayBuffer();
+    const text = new TextDecoder('utf-8').decode(buf);
+    const vtt = /\.vtt$/i.test(file.name) ? text : srtToVtt(text);
+    addSubtitleTrack(vtt, 'Torrent', 'es');
+    els.subStatus.textContent = `Subtítulo del torrent aplicado: ${file.name}`;
+  } catch (e) {
+    console.error(e);
+    els.subStatus.textContent = 'No se pudo leer el subtítulo del torrent';
+  }
+}
+
+function addSubtitleTrack(vttContent, label, lang = 'es') {
+  // Limpiar tracks previos
+  els.player.querySelectorAll('track').forEach(t => t.remove());
+  const blob = new Blob([vttContent], { type: 'text/vtt' });
+  const url = URL.createObjectURL(blob);
+  const track = document.createElement('track');
+  track.kind = 'subtitles';
+  track.label = label;
+  track.srclang = lang;
+  track.src = url;
+  track.default = true;
+  els.player.appendChild(track);
+  // Activar
+  if (els.player.textTracks.length > 0) {
+    els.player.textTracks[els.player.textTracks.length - 1].mode = 'showing';
+  }
+}
+
+function srtToVtt(srt) {
+  return 'WEBVTT\n\n' + srt
+    .replace(/\r\n/g, '\n')
+    .replace(/\r/g, '\n')
+    .replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g, '$1.$2');
+}
+
+// ============ OPENSUBTITLES ============
+async function computeOpenSubtitlesHash(file) {
+  const CHUNK = 65536;
+  const size = file.size || file.length;
+  if (size < CHUNK * 2) return size.toString(16).padStart(16, '0');
+
+  const firstChunk = await file.slice(0, CHUNK).arrayBuffer();
+  const lastChunk = await file.slice(size - CHUNK).arrayBuffer();
+  const firstView = new DataView(firstChunk);
+  const lastView = new DataView(lastChunk);
+
+  let hash = BigInt(size);
+  for (let i = 0; i < CHUNK; i += 8) hash += firstView.getBigUint64(i, true);
+  for (let i = 0; i < CHUNK; i += 8) hash += lastView.getBigUint64(i, true);
+  hash = hash & 0xFFFFFFFFFFFFFFFFn;
+  return hash.toString(16).padStart(16, '0');
+}
+
+async function osLogin() {
+  if (!state.osUser || !state.osPass) return null;
+  try {
+    const res = await fetch('https://api.opensubtitles.com/api/v1/login', {
+      method: 'POST',
+      headers: {
+        'Api-Key': state.osKey,
+        'Content-Type': 'application/json',
+        'User-Agent': 'Onda TorrenTube v1.0',
+      },
+      body: JSON.stringify({ username: state.osUser, password: state.osPass }),
+    });
+    const data = await res.json();
+    return data.token || null;
+  } catch (e) {
+    console.error(e);
+    return null;
+  }
+}
+
+async function searchSubtitles(file) {
+  if (!state.osKey) {
+    els.subStatus.textContent = 'Sin API Key configurada.';
+    return;
+  }
+  els.subStatus.textContent = 'Calculando hash…';
+  els.subSelect.innerHTML = '<option value="">Buscando…</option>';
+
+  try {
+    const hash = await computeOpenSubtitlesHash(file);
+    const params = new URLSearchParams({
+      moviehash: hash,
+      moviebytesize: file.size || file.length,
+      languages: 'es,en',
+    });
+    const res = await fetch(`https://api.opensubtitles.com/api/v1/subtitles?${params}`, {
+      headers: {
+        'Api-Key': state.osKey,
+        'Content-Type': 'application/json',
+        'User-Agent': 'Onda TorrenTube v1.0',
+      },
+    });
+    const data = await res.json();
+    const results = (data.data || []).slice(0, 20);
+
+    if (results.length === 0) {
+      els.subSelect.innerHTML = '<option value="">— Sin resultados —</option>';
+      els.subStatus.textContent = 'No se encontraron subtítulos por hash. Prueba búsqueda manual.';
+      return;
+    }
+
+    els.subSelect.innerHTML = '<option value="">— Selecciona un subtítulo —</option>';
+    results.forEach((sub, i) => {
+      const opt = document.createElement('option');
+      opt.value = i;
+      const lang = sub.attributes.language;
+      const rel = sub.attributes.release || '(sin nombre)';
+      opt.textContent = `${lang.toUpperCase()} · ${rel}`;
+      els.subSelect.appendChild(opt);
+    });
+    els.subSelect.disabled = false;
+    els.subSelect._subs = results;
+    els.subStatus.textContent = `${results.length} subtítulos encontrados.`;
+    els.subStatus.className = 'status ok';
+  } catch (e) {
+    console.error(e);
+    els.subStatus.textContent = 'Error en búsqueda: ' + e.message;
+    els.subStatus.className = 'status err';
+  }
+}
+
+els.subSelect.onchange = async () => {
+  const idx = els.subSelect.value;
+  if (idx === '') return;
+  const sub = els.subSelect._subs?.[idx];
+  if (!sub) return;
+
+  els.subStatus.textContent = 'Descargando subtítulo…';
+  els.subStatus.className = 'status';
+  try {
+    const token = await osLogin();
+    const headers = {
+      'Api-Key': state.osKey,
+      'Content-Type': 'application/json',
+      'User-Agent': 'Onda TorrenTube v1.0',
+    };
+    if (token) headers['Authorization'] = 'Bearer ' + token;
+
+    const dlRes = await fetch('https://api.opensubtitles.com/api/v1/download', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ file_id: sub.attributes.files[0].file_id }),
+    });
+    const dlData = await dlRes.json();
+    if (!dlData.link) throw new Error('Sin enlace de descarga (¿faltan credenciales?)');
+
+    const subRes = await fetch(dlData.link);
+    const subText = await subRes.text();
+    const vtt = /\.vtt$/i.test(dlData.file_name || '') ? subText : srtToVtt(subText);
+    addSubtitleTrack(vtt, sub.attributes.language, sub.attributes.language);
+    els.subStatus.textContent = 'Subtítulo aplicado ✓';
+    els.subStatus.className = 'status ok';
+  } catch (e) {
+    console.error(e);
+    els.subStatus.textContent = 'Error: ' + e.message;
+    els.subStatus.className = 'status err';
+  }
+};
+
+els.subSearchBtn.onclick = () => {
+  if (state.current?.file) searchSubtitles(state.current.file);
+};
+
+// ============ OPENSUBTITLES CONFIG ============
+els.osKey.value = state.osKey;
+els.osUser.value = state.osUser;
+els.osPass.value = state.osPass;
+els.osSave.onclick = () => {
+  state.osKey = els.osKey.value.trim();
+  state.osUser = els.osUser.value.trim();
+  state.osPass = els.osPass.value;
+  localStorage.setItem('os_key', state.osKey);
+  localStorage.setItem('os_user', state.osUser);
+  localStorage.setItem('os_pass', state.osPass);
+  els.osStatus.textContent = state.osKey ? 'Guardado ✓' : 'Sin API Key';
+  els.osStatus.className = state.osKey ? 'status ok' : 'status';
+};
+
+// ============ AÑADIR ============
+els.addBtn.onclick = () => {
+  const magnet = els.magnetInput.value.trim();
+  if (!magnet) return;
+  if (!magnet.startsWith('magnet:') && !magnet.match(/^https?:\/\/.+\.torrent/i)) {
+    els.addStatus.textContent = 'Debe ser un magnet: o URL .torrent';
+    els.addStatus.className = 'status err';
+    return;
+  }
+  els.magnetInput.value = '';
+  els.addStatus.textContent = 'Añadiendo…';
+  els.addStatus.className = 'status';
+  addToQueue(magnet);
+  setTimeout(() => {
+    els.addStatus.textContent = '';
+  }, 2000);
+};
+
+els.magnetInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter') els.addBtn.click();
+});
+
+// ============ ATAJOS ============
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === ' ' && state.current) { e.preventDefault(); els.player.paused ? els.player.play() : els.player.pause(); }
+  if (e.key === 'ArrowRight' && state.current) els.player.currentTime += 5;
+  if (e.key === 'ArrowLeft' && state.current) els.player.currentTime -= 5;
+  if (e.key === 'f') els.player.requestFullscreen?.();
+  if (e.key === 'n') playNext();
+});
+
+// ============ INIT ============
+(async () => {
+  await initSW();
+  if (!state.swReady) {
+    els.overlay.textContent = 'Falta sw.min.js — descárgalo y súbelo al repo (ver instrucciones)';
+  }
+  els.addStatus.textContent = state.swReady ? 'Listo. Pega un magnet.' : 'Motor no listo.';
+  els.addStatus.className = state.swReady ? 'status ok' : 'status warn';
+})();
+
+</script>
+</body>
+</html>
