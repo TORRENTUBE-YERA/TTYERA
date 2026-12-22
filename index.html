@@ -18,7 +18,7 @@ header .dot{width:8px;height:8px;border-radius:50%;background:var(--err);display
 header .dot.ok{background:var(--accent)}
 main{max-width:1100px;margin:0 auto;padding:2rem 1.5rem}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.5rem;margin-bottom:1.25rem}
-.row{display:flex;gap:.75rem;flex-wrap:wrap}
+.row{display:flex;gap:.75rem;flex-wrap:wrap;align-items:center}
 input[type=text],input[type=password]{flex:1;min-width:200px;background:#0d1117;border:1px solid var(--line);color:var(--text);padding:.8rem 1rem;border-radius:9px;font-size:.95rem;font-family:inherit}
 input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,224,184,.15)}
 button{background:var(--accent);color:#0a0e14;border:0;padding:.8rem 1.2rem;border-radius:9px;font-weight:600;cursor:pointer;font-size:.95rem;transition:.15s}
@@ -58,6 +58,9 @@ video{width:100%;height:100%;display:block;background:#000}
 .queue-item .actions{display:flex;gap:.35rem}
 .empty{text-align:center;color:var(--muted);padding:2rem;font-size:.9rem}
 
+.drop-zone{margin-top:.75rem;border:2px dashed var(--line);border-radius:9px;padding:1rem;text-align:center;color:var(--muted);font-size:.85rem;transition:.15s}
+.drop-zone.hover{border-color:var(--accent);color:var(--accent);background:rgba(0,224,184,.05)}
+
 details{margin-top:1rem}
 details summary{cursor:pointer;color:var(--muted);font-size:.85rem;padding:.5rem 0}
 details summary:hover{color:var(--text)}
@@ -79,11 +82,17 @@ details code{background:#000;padding:.15rem .4rem;border-radius:4px;font-family:
 
   <!-- Añadir torrent -->
   <section class="card">
-    <label>Añadir magnet link o URL .torrent</label>
+    <label>Añadir magnet link, URL .torrent o archivo .torrent</label>
     <div class="row">
-      <input type="text" id="magnetInput" placeholder="magnet:?xt=urn:btih:...">
+      <input type="text" id="magnetInput" placeholder="magnet:?xt=urn:btih:... o URL .torrent">
       <button id="addBtn">Añadir a la cola</button>
     </div>
+    <div class="row" style="margin-top:.75rem">
+      <button class="ghost" id="pickFileBtn">📁 Subir archivo .torrent</button>
+      <input type="file" id="torrentFile" accept=".torrent" style="display:none">
+      <span class="status" style="margin:0">…o arrastra un .torrent aquí</span>
+    </div>
+    <div class="drop-zone" id="dropZone">Suelta aquí tu archivo .torrent</div>
     <div class="status" id="addStatus"></div>
   </section>
 
@@ -91,7 +100,7 @@ details code{background:#000;padding:.15rem .4rem;border-radius:4px;font-family:
   <section class="card">
     <div class="player-wrap">
       <video id="player" controls playsinline crossorigin="anonymous"></video>
-      <div class="player-overlay" id="overlay">Pega un magnet y pulsa «Añadir»</div>
+      <div class="player-overlay" id="overlay">Pega un magnet o sube un .torrent</div>
     </div>
     <div class="player-info">
       <span class="pill" id="nowPlaying">— sin reproducción —</span>
@@ -139,7 +148,7 @@ import WebTorrent from 'https://esm.sh/webtorrent@2.4.1';
 // ============ ESTADO ============
 const state = {
   client: new WebTorrent(),
-  queue: [],           // {id, magnet, torrent, file, name, size, state, progress, speed}
+  queue: [],
   current: null,
   swReady: false,
   osKey: localStorage.getItem('os_key') || '',
@@ -155,7 +164,8 @@ const els = {
   nowPlaying: $('nowPlaying'), stats: $('stats'), progressBar: $('progressBar'),
   subSelect: $('subSelect'), subSearchBtn: $('subSearchBtn'), subStatus: $('subStatus'),
   swStatus: $('swStatus'), toast: $('toast'),
-  osKey: $('osKey'), osUser: $('osUser'), osPass: $('osPass'), osSave: $('osSave'), osStatus: $('osStatus')
+  osKey: $('osKey'), osUser: $('osUser'), osPass: $('osPass'), osSave: $('osSave'), osStatus: $('osStatus'),
+  pickFileBtn: $('pickFileBtn'), torrentFile: $('torrentFile'), dropZone: $('dropZone'),
 };
 
 // ============ UTILIDADES ============
@@ -253,55 +263,79 @@ function removeFromQueue(id) {
   renderQueue();
 }
 
-function addToQueue(magnet) {
+function addToQueue(source) {
+  // source: string (magnet o URL) o File (.torrent local)
   const id = ++queueSeq;
+  const isFile = (typeof File !== 'undefined') && (source instanceof File);
+  const displayName = isFile ? source.name : 'Obteniendo metadatos…';
+
   const item = {
-    id, magnet, name: 'Obteniendo metadatos…', size: 0,
-    state: 'Cargando…', progress: 0, speed: 0,
-    torrent: null, file: null,
+    id,
+    magnet: isFile ? null : source,
+    file_obj: isFile ? source : null,
+    name: displayName,
+    size: 0,
+    state: 'Cargando…',
+    progress: 0,
+    speed: 0,
+    torrent: null,
+    file: null,
   };
   state.queue.push(item);
   renderQueue();
 
-  try {
-    const torrent = state.client.add(magnet, t => {
-      // Buscar archivo de video
-      const videoFiles = t.files.filter(f => isVideo(f.name));
-      if (videoFiles.length === 0) {
-        item.state = 'Sin video';
-        item.name = t.name;
-        renderQueue();
-        return;
-      }
-      // Preferir el más grande si hay varios
-      const file = videoFiles.sort((a, b) => b.length - a.length)[0];
-      item.torrent = t;
-      item.file = file;
-      item.name = file.name;
-      item.size = file.length;
-      item.state = 'En cola';
+  const onTorrent = t => {
+    const videoFiles = t.files.filter(f => isVideo(f.name));
+    if (videoFiles.length === 0) {
+      item.state = 'Sin video';
+      item.name = t.name || item.name;
       renderQueue();
-      toast('Torrent listo: ' + file.name);
-      if (!state.current) playNext();
-    });
-
-    torrent.on('error', err => {
-      item.state = 'Error';
-      item.name = err.message || 'Error del torrent';
-      renderQueue();
-    });
-
-    torrent.on('download', () => {
-      item.progress = torrent.progress;
-      item.speed = torrent.downloadSpeed;
-      if (state.current === item) updateStats();
-      renderQueue();
-    });
-
-  } catch (e) {
-    item.state = 'Error';
-    item.name = e.message;
+      return;
+    }
+    const file = videoFiles.sort((a, b) => b.length - a.length)[0];
+    item.torrent = t;
+    item.file = file;
+    item.name = file.name;
+    item.size = file.length;
+    item.state = 'En cola';
     renderQueue();
+    toast('Torrent listo: ' + file.name);
+    if (!state.current) playNext();
+  };
+
+  const startTorrent = input => {
+    try {
+      const torrent = state.client.add(input, onTorrent);
+      torrent.on('error', err => {
+        item.state = 'Error';
+        item.name = err.message || 'Error del torrent';
+        renderQueue();
+      });
+      torrent.on('download', () => {
+        item.progress = torrent.progress;
+        item.speed = torrent.downloadSpeed;
+        if (state.current === item) updateStats();
+        renderQueue();
+      });
+    } catch (e) {
+      item.state = 'Error';
+      item.name = e.message;
+      renderQueue();
+    }
+  };
+
+  if (isFile) {
+    // Convertir File → ArrayBuffer (WebTorrent lo parsea como .torrent)
+    source.arrayBuffer()
+      .then(buf => startTorrent(buf))
+      .catch(e => {
+        item.state = 'Error';
+        item.name = 'Archivo inválido';
+        renderQueue();
+        toast('No se pudo leer el .torrent: ' + e.message, 4000);
+      });
+  } else {
+    startTorrent(source);
   }
 }
 
@@ -320,7 +354,6 @@ function playNext() {
 async function playItem(item) {
   if (state.current === item && !els.player.paused) return;
 
-  // Detener el anterior
   if (state.current && state.current !== item) {
     state.current.state = 'En cola';
     state.current = null;
@@ -335,7 +368,6 @@ async function playItem(item) {
   els.subStatus.textContent = '';
   els.subSearchBtn.disabled = true;
 
-  // Cargar en el reproductor
   try {
     if (state.swReady) {
       const url = item.file.streamURL;
@@ -361,12 +393,10 @@ async function playItem(item) {
     toast('Error: ' + e.message, 4000);
   }
 
-  // Subtítulos automáticos: primero busca dentro del torrent
   const subsInTorrent = item.torrent.files.filter(f => /\.(srt|vtt)$/i.test(f.name));
   if (subsInTorrent.length > 0) {
     attachTorrentSubtitle(subsInTorrent[0]);
   } else {
-    // Si hay API key, buscar en OpenSubtitles
     if (state.osKey && item.file) {
       searchSubtitles(item.file);
     } else {
@@ -399,8 +429,6 @@ els.player.addEventListener('error', () => {
 // ============ SUBTÍTULOS ============
 async function attachTorrentSubtitle(file) {
   try {
-    const blob = await file.renderTo ? null : null; // placeholder
-    // Leer el archivo desde el torrent (WebTorrent lo descarga)
     const buf = await file.arrayBuffer();
     const text = new TextDecoder('utf-8').decode(buf);
     const vtt = /\.vtt$/i.test(file.name) ? text : srtToVtt(text);
@@ -413,7 +441,6 @@ async function attachTorrentSubtitle(file) {
 }
 
 function addSubtitleTrack(vttContent, label, lang = 'es') {
-  // Limpiar tracks previos
   els.player.querySelectorAll('track').forEach(t => t.remove());
   const blob = new Blob([vttContent], { type: 'text/vtt' });
   const url = URL.createObjectURL(blob);
@@ -424,7 +451,6 @@ function addSubtitleTrack(vttContent, label, lang = 'es') {
   track.src = url;
   track.default = true;
   els.player.appendChild(track);
-  // Activar
   if (els.player.textTracks.length > 0) {
     els.player.textTracks[els.player.textTracks.length - 1].mode = 'showing';
   }
@@ -583,7 +609,7 @@ els.osSave.onclick = () => {
   els.osStatus.className = state.osKey ? 'status ok' : 'status';
 };
 
-// ============ AÑADIR ============
+// ============ AÑADIR MAGNET ============
 els.addBtn.onclick = () => {
   const magnet = els.magnetInput.value.trim();
   if (!magnet) return;
@@ -596,13 +622,60 @@ els.addBtn.onclick = () => {
   els.addStatus.textContent = 'Añadiendo…';
   els.addStatus.className = 'status';
   addToQueue(magnet);
-  setTimeout(() => {
-    els.addStatus.textContent = '';
-  }, 2000);
+  setTimeout(() => { els.addStatus.textContent = ''; }, 2000);
 };
 
 els.magnetInput.addEventListener('keydown', e => {
   if (e.key === 'Enter') els.addBtn.click();
+});
+
+// ============ SUBIR ARCHIVO .TORRENT ============
+els.pickFileBtn.onclick = () => els.torrentFile.click();
+
+els.torrentFile.onchange = e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (!file.name.toLowerCase().endsWith('.torrent')) {
+    els.addStatus.textContent = 'El archivo debe ser .torrent';
+    els.addStatus.className = 'status err';
+    return;
+  }
+  els.addStatus.textContent = `Añadiendo archivo: ${file.name}`;
+  els.addStatus.className = 'status ok';
+  addToQueue(file);
+  els.torrentFile.value = '';
+  setTimeout(() => { els.addStatus.textContent = ''; }, 2500);
+};
+
+// Drag & drop
+['dragenter', 'dragover'].forEach(evt => {
+  els.dropZone.addEventListener(evt, e => {
+    e.preventDefault();
+    e.stopPropagation();
+    els.dropZone.classList.add('hover');
+  });
+});
+
+['dragleave', 'drop'].forEach(evt => {
+  els.dropZone.addEventListener(evt, e => {
+    e.preventDefault();
+    e.stopPropagation();
+    els.dropZone.classList.remove('hover');
+  });
+});
+
+els.dropZone.addEventListener('drop', e => {
+  const file = e.dataTransfer.files[0];
+  if (!file) return;
+  if (!file.name.toLowerCase().endsWith('.torrent')) {
+    els.addStatus.textContent = 'Solo se aceptan archivos .torrent';
+    els.addStatus.className = 'status err';
+    return;
+  }
+  els.addStatus.textContent = `Añadiendo archivo: ${file.name}`;
+  els.addStatus.className = 'status ok';
+  addToQueue(file);
+  setTimeout(() => { els.addStatus.textContent = ''; }, 2500);
 });
 
 // ============ ATAJOS ============
@@ -621,7 +694,7 @@ document.addEventListener('keydown', e => {
   if (!state.swReady) {
     els.overlay.textContent = 'Falta sw.min.js — descárgalo y súbelo al repo (ver instrucciones)';
   }
-  els.addStatus.textContent = state.swReady ? 'Listo. Pega un magnet.' : 'Motor no listo.';
+  els.addStatus.textContent = state.swReady ? 'Listo. Pega un magnet o sube un .torrent.' : 'Motor no listo.';
   els.addStatus.className = state.swReady ? 'status ok' : 'status warn';
 })();
 
