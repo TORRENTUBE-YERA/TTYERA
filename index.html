@@ -30,7 +30,6 @@ body{
   line-height:1.5;
 }
 
-/* ---------- HEADER ---------- */
 header{
   padding:1.5rem 2rem 1.25rem;
   display:flex;align-items:center;justify-content:space-between;
@@ -47,29 +46,11 @@ header{
   -webkit-background-clip:text;background-clip:text;color:transparent;
   line-height:1.1;
 }
-.brand .tagline{
-  font-size:.78rem;color:var(--muted);font-style:italic;
-  letter-spacing:.01em;font-weight:400;
-}
-#swStatus{
-  font-size:.82rem;color:var(--muted);
-  display:flex;align-items:center;gap:.5rem;
-  padding:.45rem .85rem;border-radius:99px;
-  background:var(--card);border:1px solid var(--line);
-  white-space:nowrap;
-}
-#swStatus .dot{
-  width:8px;height:8px;border-radius:50%;background:var(--err);
-  box-shadow:0 0 8px rgba(239,68,68,.6);
-  animation:pulse 2s infinite;
-}
-#swStatus .dot.ok{background:var(--accent);box-shadow:0 0 10px rgba(0,224,184,.7)}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.brand .tagline{font-size:.78rem;color:var(--muted);font-style:italic;letter-spacing:.01em}
+.header-actions{display:flex;gap:.5rem;align-items:center}
 
-/* ---------- LAYOUT ---------- */
-main{max-width:1100px;margin:0 auto;padding:2rem 1.5rem 3rem}
+main{max-width:1200px;margin:0 auto;padding:2rem 1.5rem 3rem}
 
-/* ---------- CARDS ---------- */
 .card{
   background:linear-gradient(180deg, var(--card) 0%, var(--card2) 100%);
   border:1px solid var(--line);
@@ -78,7 +59,6 @@ main{max-width:1100px;margin:0 auto;padding:2rem 1.5rem 3rem}
   margin-bottom:1.25rem;
   box-shadow:var(--shadow);
   position:relative;
-  overflow:hidden;
 }
 .card::before{
   content:"";position:absolute;inset:0;border-radius:16px;
@@ -89,54 +69,29 @@ main{max-width:1100px;margin:0 auto;padding:2rem 1.5rem 3rem}
   pointer-events:none;
 }
 
-label{
-  display:block;font-size:.75rem;color:var(--muted);
-  margin-bottom:.55rem;text-transform:uppercase;
-  letter-spacing:.08em;font-weight:600;
-}
+label{display:block;font-size:.75rem;color:var(--muted);margin-bottom:.55rem;text-transform:uppercase;letter-spacing:.08em;font-weight:600}
 
-/* ---------- INPUTS & BUTTONS ---------- */
 .row{display:flex;gap:.75rem;flex-wrap:wrap;align-items:center}
-input[type=text],input[type=password]{
+input[type=text]{
   flex:1;min-width:200px;
-  background:#0a1119;
-  border:1px solid var(--line2);
-  color:var(--text);
-  padding:.85rem 1.1rem;border-radius:10px;
-  font-size:.95rem;font-family:inherit;
-  transition:.2s;
+  background:#0a1119;border:1px solid var(--line2);
+  color:var(--text);padding:.85rem 1.1rem;border-radius:10px;
+  font-size:.95rem;font-family:inherit;transition:.2s;
 }
-input[type=text]::placeholder,input[type=password]::placeholder{color:var(--dim)}
-input[type=text]:focus,input[type=password]:focus{
-  outline:none;border-color:var(--accent);
-  box-shadow:0 0 0 3px rgba(0,224,184,.15);
-  background:#0d1620;
-}
+input[type=text]::placeholder{color:var(--dim)}
+input[type=text]:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,224,184,.15);background:#0d1620}
+
 button{
   background:linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
-  color:#04141a;border:0;
-  padding:.85rem 1.35rem;border-radius:10px;
-  font-weight:700;cursor:pointer;font-size:.95rem;
-  transition:.2s;letter-spacing:.01em;
+  color:#04141a;border:0;padding:.85rem 1.35rem;border-radius:10px;
+  font-weight:700;cursor:pointer;font-size:.95rem;transition:.2s;
   box-shadow:0 4px 16px rgba(0,224,184,.25);
 }
-button:hover:not(:disabled){
-  transform:translateY(-1px);
-  box-shadow:0 6px 22px rgba(0,224,184,.38);
-  filter:brightness(1.08);
-}
+button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 22px rgba(0,224,184,.38);filter:brightness(1.08)}
 button:active:not(:disabled){transform:translateY(0)}
 button:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
-button.ghost{
-  background:transparent;color:var(--text);
-  border:1px solid var(--line2);box-shadow:none;
-  font-weight:600;
-}
-button.ghost:hover:not(:disabled){
-  border-color:var(--accent);color:var(--accent);
-  background:rgba(0,224,184,.06);
-  transform:none;box-shadow:0 0 0 3px rgba(0,224,184,.1);
-}
+button.ghost{background:transparent;color:var(--text);border:1px solid var(--line2);box-shadow:none;font-weight:600}
+button.ghost:hover:not(:disabled){border-color:var(--accent);color:var(--accent);background:rgba(0,224,184,.06);transform:none}
 button.sm{padding:.5rem .85rem;font-size:.83rem}
 
 .status{font-size:.84rem;color:var(--muted);margin-top:.75rem;transition:.2s}
@@ -144,25 +99,85 @@ button.sm{padding:.5rem .85rem;font-size:.83rem}
 .status.err{color:var(--err)}
 .status.warn{color:var(--warn)}
 
-/* ---------- DROP ZONE ---------- */
-.drop-zone{
-  margin-top:.85rem;
-  border:2px dashed var(--line2);
-  border-radius:12px;
-  padding:1.1rem;
-  text-align:center;
-  color:var(--muted);
-  font-size:.86rem;
-  transition:.2s;
-  background:rgba(255,255,255,.01);
+/* ---------- GRID DE RESULTADOS ---------- */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(180px, 1fr));
+  gap:1rem;
+}
+.result{
+  background:#0a1119;
+  border:1px solid var(--line2);
+  border-radius:11px;
+  overflow:hidden;
   cursor:pointer;
+  transition:.2s;
+  display:flex;flex-direction:column;
 }
-.drop-zone:hover{border-color:var(--dim);background:rgba(255,255,255,.02)}
-.drop-zone.hover{
-  border-color:var(--accent);color:var(--accent);
-  background:rgba(0,224,184,.06);
-  box-shadow:var(--glow);
+.result:hover{
+  transform:translateY(-3px);
+  border-color:var(--accent);
+  box-shadow:0 8px 24px rgba(0,224,184,.15);
 }
+.result .poster{
+  aspect-ratio:2/3;
+  background:#0a1119 center/cover no-repeat;
+  position:relative;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--dim);
+  font-size:.8rem;
+}
+.result .poster img{width:100%;height:100%;object-fit:cover;display:block}
+.result .poster .badge{
+  position:absolute;top:.5rem;right:.5rem;
+  background:rgba(0,0,0,.75);color:var(--accent);
+  font-size:.68rem;font-weight:700;
+  padding:.2rem .5rem;border-radius:99px;
+  backdrop-filter:blur(4px);
+}
+.result .info{padding:.7rem .8rem}
+.result .info .title{
+  font-size:.86rem;font-weight:600;
+  overflow:hidden;text-overflow:ellipsis;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+  line-height:1.3;
+}
+.result .info .meta{font-size:.72rem;color:var(--muted);margin-top:.3rem;display:flex;gap:.5rem;flex-wrap:wrap}
+.result .info .meta .src{color:var(--accent2)}
+
+/* ---------- DETALLE ---------- */
+.back-row{margin-bottom:1rem}
+.detail-head{display:flex;gap:1.2rem;flex-wrap:wrap;margin-bottom:1.2rem}
+.detail-poster{
+  width:140px;aspect-ratio:2/3;border-radius:11px;
+  background:#0a1119 center/cover no-repeat;
+  flex-shrink:0;border:1px solid var(--line2);
+}
+.detail-info{flex:1;min-width:200px}
+.detail-info h2{font-size:1.4rem;margin-bottom:.5rem;font-weight:700}
+.detail-info .sub{color:var(--muted);font-size:.85rem;margin-bottom:.75rem;display:flex;gap:.75rem;flex-wrap:wrap}
+.detail-info .desc{font-size:.85rem;color:var(--muted);line-height:1.7;max-height:6em;overflow:auto}
+
+.source-tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem}
+.source-tab{
+  padding:.5rem .9rem;border-radius:8px;
+  background:#0a1119;border:1px solid var(--line2);
+  color:var(--muted);cursor:pointer;font-size:.82rem;
+  font-weight:600;transition:.15s;
+}
+.source-tab:hover{border-color:var(--dim);color:var(--text)}
+.source-tab.active{border-color:var(--accent);color:var(--accent);background:rgba(0,224,184,.08)}
+
+.episodes{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:.5rem}
+.episode{
+  padding:.6rem .5rem;text-align:center;
+  background:#0a1119;border:1px solid var(--line2);
+  border-radius:8px;cursor:pointer;font-size:.82rem;
+  color:var(--text);transition:.15s;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.episode:hover{border-color:var(--accent);color:var(--accent);background:rgba(0,224,184,.08)}
+.episode.playing{border-color:var(--accent);background:rgba(0,224,184,.15);color:var(--accent);font-weight:700}
 
 /* ---------- PLAYER ---------- */
 .player-wrap{
@@ -181,15 +196,9 @@ video{width:100%;height:100%;display:block;background:#000}
   backdrop-filter:blur(2px);
 }
 .player-overlay.hidden{opacity:0}
-.player-overlay .icon{
-  font-size:2.5rem;margin-bottom:.75rem;display:block;
-  opacity:.5;
-}
+.player-overlay .icon{font-size:2.5rem;margin-bottom:.75rem;display:block;opacity:.5}
 
-.player-info{
-  display:flex;gap:.75rem;flex-wrap:wrap;align-items:center;
-  font-size:.85rem;color:var(--muted);margin-bottom:1rem;
-}
+.player-info{display:flex;gap:.75rem;flex-wrap:wrap;align-items:center;font-size:.85rem;color:var(--muted);margin-bottom:1rem}
 .player-info .pill{
   background:#0a1119;border:1px solid var(--line2);
   padding:.4rem .8rem;border-radius:99px;
@@ -197,121 +206,29 @@ video{width:100%;height:100%;display:block;background:#000}
   font-size:.78rem;color:var(--text);
   max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
-.player-info .pill.live{
-  color:var(--accent);border-color:rgba(0,224,184,.35);
-  background:rgba(0,224,184,.08);
-}
-.progress{
-  height:4px;background:var(--line);border-radius:99px;
-  overflow:hidden;margin-top:.35rem;
-}
-.progress>div{
-  height:100%;
-  background:linear-gradient(90deg, var(--accent), var(--accent2));
-  width:0;transition:width .3s ease;
-  box-shadow:0 0 10px rgba(0,224,184,.6);
-}
+.player-info .pill.live{color:var(--accent);border-color:rgba(0,224,184,.35);background:rgba(0,224,184,.08)}
 
-/* ---------- SUBTITLES ROW ---------- */
-.sub-row{
-  display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;
-  margin-top:1.1rem;padding-top:1.1rem;
-  border-top:1px solid var(--line);
-}
-.sub-row label{margin:0;flex-shrink:0}
-.sub-row select{
-  background:#0a1119;border:1px solid var(--line2);
-  color:var(--text);padding:.6rem .9rem;
-  border-radius:9px;font-size:.88rem;
-  min-width:200px;flex:1;cursor:pointer;
-  transition:.2s;
-}
-.sub-row select:hover:not(:disabled){border-color:var(--dim)}
-.sub-row select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,224,184,.15)}
-.sub-row select:disabled{opacity:.5;cursor:not-allowed}
-
-/* ---------- QUEUE ---------- */
+/* ---------- COLA ---------- */
 .queue-item{
   display:flex;align-items:center;gap:.85rem;
-  padding:.9rem .5rem;
-  border-bottom:1px solid var(--line);
-  transition:.15s;
-  border-radius:8px;
+  padding:.9rem .5rem;border-bottom:1px solid var(--line);
+  transition:.15s;border-radius:8px;
 }
 .queue-item:last-child{border-bottom:0}
 .queue-item:hover{background:rgba(255,255,255,.02)}
 .queue-item.playing{
   background:linear-gradient(90deg, rgba(0,224,184,.08), transparent 70%);
-  border-left:2px solid var(--accent);
-  padding-left:.75rem;
+  border-left:2px solid var(--accent);padding-left:.75rem;
 }
-.queue-item .idx{
-  color:var(--dim);font-family:ui-monospace,monospace;
-  font-size:.8rem;min-width:1.6rem;text-align:right;
-}
+.queue-item .idx{color:var(--dim);font-family:ui-monospace,monospace;font-size:.8rem;min-width:1.6rem;text-align:right}
 .queue-item .body{flex:1;min-width:0}
-.queue-item .name{
-  font-size:.9rem;font-weight:500;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-}
-.queue-item .meta{
-  font-size:.74rem;color:var(--muted);
-  margin-top:3px;font-family:ui-monospace,monospace;
-}
-.queue-item .state{
-  font-size:.72rem;padding:.3rem .7rem;
-  border-radius:99px;background:#0a1119;
-  border:1px solid var(--line2);
-  color:var(--muted);white-space:nowrap;
-  font-weight:600;letter-spacing:.02em;
-}
-.queue-item.playing .state{
-  color:var(--accent);border-color:rgba(0,224,184,.4);
-  background:rgba(0,224,184,.1);
-}
-.queue-item.playing .state::before{content:"▶ "}
-.queue-item.done .state{
-  color:var(--accent3);border-color:rgba(59,130,246,.4);
-  background:rgba(59,130,246,.1);
-}
+.queue-item .name{font-size:.9rem;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.queue-item .meta{font-size:.74rem;color:var(--muted);margin-top:3px}
 .queue-item .actions{display:flex;gap:.3rem}
-.queue-item .actions button{
-  padding:.35rem .55rem;font-size:.8rem;
-  background:transparent;border:1px solid var(--line2);
-  color:var(--muted);box-shadow:none;
-}
-.queue-item .actions button:hover{
-  border-color:var(--accent);color:var(--accent);
-  background:rgba(0,224,184,.08);transform:none;
-}
-.empty{
-  text-align:center;color:var(--dim);padding:2.5rem 1rem;
-  font-size:.9rem;font-style:italic;
-}
+.queue-item .actions button{padding:.35rem .55rem;font-size:.8rem;background:transparent;border:1px solid var(--line2);color:var(--muted);box-shadow:none}
+.queue-item .actions button:hover{border-color:var(--accent);color:var(--accent);background:rgba(0,224,184,.08);transform:none}
 
-/* ---------- DETAILS ---------- */
-details{margin-top:.5rem}
-details summary{
-  cursor:pointer;color:var(--muted);font-size:.85rem;
-  padding:.6rem 0;font-weight:600;transition:.15s;
-  list-style:none;
-}
-details summary::-webkit-details-marker{display:none}
-details summary::before{content:"▸ ";color:var(--accent)}
-details[open] summary::before{content:"▾ "}
-details summary:hover{color:var(--text)}
-details .help{
-  font-size:.85rem;color:var(--muted);line-height:1.75;
-  padding:1.1rem;background:#0a1119;border-radius:11px;
-  margin-top:.5rem;border:1px solid var(--line);
-}
-details a{color:var(--accent);text-decoration:none}
-details a:hover{text-decoration:underline}
-details code{
-  background:#000;padding:.15rem .45rem;border-radius:5px;
-  font-family:ui-monospace,monospace;font-size:.85em;
-  color:var(--accent);
-}
+.empty{text-align:center;color:var(--dim);padding:2.5rem 1rem;font-size:.9rem;font-style:italic}
 
 /* ---------- TOAST ---------- */
 .toast{
@@ -327,17 +244,16 @@ details code{
 }
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
-/* ---------- RESPONSIVE ---------- */
 @media (max-width:640px){
   header{padding:1.1rem 1.2rem;flex-direction:column;align-items:flex-start;gap:.75rem}
   .brand h1{font-size:1.35rem}
   main{padding:1.5rem 1rem}
   .card{padding:1.2rem}
   .row{align-items:stretch}
-  input[type=text],input[type=password]{min-width:0}
+  input[type=text]{min-width:0}
   button{width:100%;justify-content:center}
-  .queue-item .idx{display:none}
-  .queue-item .actions{flex-direction:column}
+  .grid{grid-template-columns:repeat(auto-fill, minmax(140px, 1fr));gap:.75rem}
+  .detail-poster{width:100px}
 }
 </style>
 </head>
@@ -348,105 +264,107 @@ details code{
     <h1>TorrenTube</h1>
     <span class="tagline">Una weaita pa ver weaitas, yera</span>
   </div>
-  <div id="swStatus"><span class="dot"></span>Comprobando motor…</div>
+  <div class="header-actions">
+    <button class="ghost sm" id="historyBtn">Historial</button>
+  </div>
 </header>
 
 <main>
 
-  <!-- Añadir torrent -->
+  <!-- Buscador -->
   <section class="card">
-    <label>Añadir magnet link, URL .torrent o archivo .torrent</label>
+    <label>Buscar película o serie</label>
     <div class="row">
-      <input type="text" id="magnetInput" placeholder="magnet:?xt=urn:btih:... o URL .torrent">
-      <button id="addBtn">Añadir a la cola</button>
+      <input type="text" id="searchInput" placeholder="Ej: Obsession, Breaking Bad, Dune...">
+      <button id="searchBtn">Buscar</button>
     </div>
-    <div class="row" style="margin-top:.85rem">
-      <button class="ghost" id="pickFileBtn">📁 Subir archivo .torrent</button>
-      <input type="file" id="torrentFile" accept=".torrent" style="display:none">
-      <span class="status" style="margin:0">…o arrastra un .torrent aquí</span>
+    <div class="status" id="searchStatus"></div>
+  </section>
+
+  <!-- Resultados -->
+  <section class="card" id="resultsCard" style="display:none">
+    <label id="resultsLabel">Resultados</label>
+    <div class="grid" id="results"></div>
+  </section>
+
+  <!-- Detalle -->
+  <section class="card" id="detailCard" style="display:none">
+    <div class="back-row">
+      <button class="ghost sm" id="backBtn">← Volver a resultados</button>
     </div>
-    <div class="drop-zone" id="dropZone">Suelta aquí tu archivo .torrent</div>
-    <div class="status" id="addStatus"></div>
+    <div id="detailContent"></div>
   </section>
 
   <!-- Reproductor -->
   <section class="card">
     <div class="player-wrap">
-      <video id="player" controls playsinline crossorigin="anonymous"></video>
+      <video id="player" controls playsinline></video>
       <div class="player-overlay" id="overlay">
         <div>
           <span class="icon">📺</span>
-          <div>Pega un magnet o sube un .torrent pa empezar</div>
+          <div>Busca algo pa empezar a ver</div>
         </div>
       </div>
     </div>
     <div class="player-info">
       <span class="pill" id="nowPlaying">— sin reproducción —</span>
-      <span class="pill" id="stats">↓ 0 KB/s · 0%</span>
     </div>
-    <div class="progress"><div id="progressBar"></div></div>
-
-    <div class="sub-row">
-      <label>Subtítulos</label>
-      <select id="subSelect" disabled><option value="">— Sin subtítulos —</option></select>
-      <button class="ghost sm" id="subSearchBtn" disabled>Buscar</button>
-    </div>
-    <div class="status" id="subStatus"></div>
   </section>
 
   <!-- Cola -->
-  <section class="card">
+  <section class="card" id="queueCard" style="display:none">
     <label>Cola de reproducción</label>
-    <div id="queue"><div class="empty">La cola está vacía, yera</div></div>
+    <div id="queue"></div>
   </section>
-
-  <details>
-    <summary>Configuración de subtítulos (OpenSubtitles)</summary>
-    <div class="help">
-      Para búsqueda automática de subtítulos necesitas una <strong>API Key gratuita</strong> de
-      <a href="https://www.opensubtitles.com" target="_blank">opensubtitles.com</a>.<br>
-      Regístrate, ve a tu perfil → <em>API Key</em>, y pégala aquí. Opcionalmente tus credenciales para descargar.<br><br>
-      <input type="text" id="osKey" placeholder="API Key" style="margin-bottom:.55rem;width:100%">
-      <div class="row">
-        <input type="text" id="osUser" placeholder="Usuario (opcional)" style="flex:1">
-        <input type="password" id="osPass" placeholder="Contraseña (opcional)" style="flex:1">
-        <button class="sm" id="osSave">Guardar</button>
-      </div>
-      <div class="status" id="osStatus"></div>
-    </div>
-  </details>
 
 </main>
 
 <div class="toast" id="toast"></div>
 
-<script type="module">
-import WebTorrent from 'https://esm.sh/webtorrent@2.4.1';
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+<script>
+// ============ CONFIG ============
+// APIs públicas de agregadores (formato MacCMS). Si alguna cae, las demás siguen.
+const APIS = [
+  { name: 'Heimuer', url: 'https://json.heimuer.xyz/api.php/provide/vod/' },
+  { name: 'FFZY',    url: 'https://api.ffzyapi.com/api.php/provide/vod/' },
+  { name: 'LZI',     url: 'https://cj.lziapi.com/api.php/provide/vod/' },
+  { name: 'Wujin',   url: 'https://api.wujinapi.me/api.php/provide/vod/' },
+  { name: 'iKun',    url: 'https://api.ikunzyapi.com/api.php/provide/vod/' },
+  { name: 'Hongniu', url: 'https://api.hongniuzy2.com/api.php/provide/vod/' },
+  { name: 'Wolong',  url: 'https://collect.wolongzyw.com/api.php/provide/vod/' },
+  { name: 'Ruyi',    url: 'https://cj.rycjapi.com/api.php/provide/vod/' },
+];
 
 // ============ ESTADO ============
 const state = {
-  client: new WebTorrent(),
+  results: [],
+  detail: null,
   queue: [],
   current: null,
-  swReady: false,
-  osKey: localStorage.getItem('os_key') || '',
-  osUser: localStorage.getItem('os_user') || '',
-  osPass: localStorage.getItem('os_pass') || '',
+  hls: null,
+  history: JSON.parse(localStorage.getItem('tt_history') || '[]'),
+  searching: false,
 };
 
 // ============ DOM ============
 const $ = id => document.getElementById(id);
 const els = {
-  player: $('player'), overlay: $('overlay'), magnetInput: $('magnetInput'),
-  addBtn: $('addBtn'), addStatus: $('addStatus'), queue: $('queue'),
-  nowPlaying: $('nowPlaying'), stats: $('stats'), progressBar: $('progressBar'),
-  subSelect: $('subSelect'), subSearchBtn: $('subSearchBtn'), subStatus: $('subStatus'),
-  swStatus: $('swStatus'), toast: $('toast'),
-  osKey: $('osKey'), osUser: $('osUser'), osPass: $('osPass'), osSave: $('osSave'), osStatus: $('osStatus'),
-  pickFileBtn: $('pickFileBtn'), torrentFile: $('torrentFile'), dropZone: $('dropZone'),
+  searchInput: $('searchInput'), searchBtn: $('searchBtn'), searchStatus: $('searchStatus'),
+  resultsCard: $('resultsCard'), results: $('results'), resultsLabel: $('resultsLabel'),
+  detailCard: $('detailCard'), detailContent: $('detailContent'), backBtn: $('backBtn'),
+  player: $('player'), overlay: $('overlay'), nowPlaying: $('nowPlaying'),
+  queueCard: $('queueCard'), queue: $('queue'),
+  historyBtn: $('historyBtn'), toast: $('toast'),
 };
 
 // ============ UTILIDADES ============
+function escapeHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+
 function toast(msg, ms = 2800) {
   els.toast.textContent = msg;
   els.toast.classList.add('show');
@@ -454,57 +372,284 @@ function toast(msg, ms = 2800) {
   toast._t = setTimeout(() => els.toast.classList.remove('show'), ms);
 }
 
-function fmtSize(b) {
-  if (!b) return '0 B';
-  const u = ['B','KB','MB','GB','TB'];
-  const i = Math.floor(Math.log(b) / Math.log(1024));
-  return (b / Math.pow(1024, i)).toFixed(1) + ' ' + u[i];
-}
-
-function fmtSpeed(bps) {
-  if (!bps) return '0 KB/s';
-  return fmtSize(bps) + '/s';
-}
-
-function isVideo(name) {
-  return /\.(mp4|webm|mkv|mov|avi|m4v)$/i.test(name);
-}
-
-// ============ SERVICE WORKER ============
-async function initSW() {
-  if (!('serviceWorker' in navigator)) {
-    els.swStatus.innerHTML = '<span class="dot"></span>Sin Service Worker';
-    return false;
-  }
+// ============ FETCH con fallback a proxy CORS ============
+async function fetchJSON(url, timeoutMs = 8000) {
+  // 1) directo
   try {
-    await navigator.serviceWorker.register('./sw.min.js', { scope: './' });
-    await navigator.serviceWorker.ready;
-    state.swReady = true;
-    els.swStatus.innerHTML = '<span class="dot ok"></span>Motor listo';
-    return true;
-  } catch (e) {
-    console.error('SW error:', e);
-    els.swStatus.innerHTML = '<span class="dot"></span>Falta sw.min.js';
-    return false;
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), timeoutMs);
+    const r = await fetch(url, { signal: ctrl.signal });
+    clearTimeout(t);
+    if (r.ok) return await r.json();
+  } catch (e) { /* CORS o red: probamos proxy */ }
+
+  // 2) proxies públicos
+  const proxies = [
+    'https://api.allorigins.win/raw?url=' + encodeURIComponent(url),
+    'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(url),
+  ];
+  for (const p of proxies) {
+    try {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), timeoutMs);
+      const r = await fetch(p, { signal: ctrl.signal });
+      clearTimeout(t);
+      if (r.ok) {
+        const text = await r.text();
+        return JSON.parse(text);
+      }
+    } catch (e) { /* siguiente proxy */ }
   }
+  throw new Error('Todas las vías fallaron para ' + url);
+}
+
+// ============ PARSEO DE LÍNEAS DE REPRODUCCIÓN ============
+function parsePlayLines(item, apiName) {
+  const froms = (item.vod_play_from || '').split('$$$');
+  const urls = (item.vod_play_url || '').split('$$$');
+  const lines = [];
+  for (let i = 0; i < froms.length; i++) {
+    const src = (froms[i] || '').trim();
+    const chunk = urls[i] || '';
+    if (!chunk) continue;
+    const eps = chunk.split('#').filter(Boolean).map(part => {
+      const idx = part.indexOf('$');
+      if (idx === -1) return { name: 'Play', url: part.trim() };
+      return { name: part.slice(0, idx).trim() || 'Play', url: part.slice(idx + 1).trim() };
+    }).filter(ep => ep.url);
+    if (eps.length > 0) {
+      lines.push({ source: apiName + (src ? ' · ' + src : ''), episodes: eps });
+    }
+  }
+  return lines;
+}
+
+// ============ BÚSQUEDA ============
+async function searchAll(q) {
+  state.searching = true;
+  const okApis = [];
+  const failApis = [];
+  const batches = await Promise.all(APIS.map(async api => {
+    try {
+      const url = api.url + '?ac=videolist&wd=' + encodeURIComponent(q) + '&pg=1';
+      const data = await fetchJSON(url);
+      if (data && Array.isArray(data.list)) {
+        okApis.push(api.name);
+        return { api: api.name, list: data.list };
+      }
+      failApis.push(api.name);
+      return null;
+    } catch (e) {
+      console.warn('API falló:', api.name, e.message);
+      failApis.push(api.name);
+      return null;
+    }
+  }));
+
+  // Unir y deduplicar por nombre+año, agregando líneas de todas las APIs
+  const map = new Map();
+  for (const batch of batches) {
+    if (!batch) continue;
+    for (const item of batch.list) {
+      const key = ((item.vod_name || '').toLowerCase() + '|' + (item.vod_year || '')).trim();
+      const lines = parsePlayLines(item, batch.api);
+      if (lines.length === 0) continue;
+      if (map.has(key)) {
+        const ex = map.get(key);
+        ex.lines.push(...lines);
+        ex._apis.add(batch.api);
+      } else {
+        map.set(key, {
+          ...item,
+          lines,
+          _apis: new Set([batch.api]),
+        });
+      }
+    }
+  }
+  state.searching = false;
+  return { items: Array.from(map.values()), okApis, failApis };
+}
+
+// ============ RENDER RESULTADOS ============
+function renderResults() {
+  const items = state.results;
+  els.resultsCard.style.display = 'block';
+  els.resultsLabel.textContent = `Resultados (${items.length})`;
+  if (items.length === 0) {
+    els.results.innerHTML = '<div class="empty">Sin resultados. Prueba con otro nombre.</div>';
+    return;
+  }
+  els.results.innerHTML = items.map((it, i) => {
+    const poster = it.vod_pic ? `<img src="${escapeHtml(it.vod_pic)}" onerror="this.style.display='none'" alt="">` : '';
+    const badge = it.vod_remarks ? `<span class="badge">${escapeHtml(it.vod_remarks)}</span>` : '';
+    const meta = [];
+    if (it.vod_year) meta.push(escapeHtml(it.vod_year));
+    if (it.type_name) meta.push(escapeHtml(it.type_name));
+    const apiNames = Array.from(it._apis).join(', ');
+    meta.push(`<span class="src">${escapeHtml(apiNames)}</span>`);
+    return `
+      <div class="result" data-idx="${i}">
+        <div class="poster">${poster}${badge}</div>
+        <div class="info">
+          <div class="title">${escapeHtml(it.vod_name)}</div>
+          <div class="meta">${meta.join(' · ')}</div>
+        </div>
+      </div>`;
+  }).join('');
+
+  els.results.querySelectorAll('.result').forEach(card => {
+    card.onclick = () => openDetail(parseInt(card.dataset.idx, 10));
+  });
+}
+
+// ============ DETALLE ============
+function openDetail(idx) {
+  const item = state.results[idx];
+  if (!item) return;
+  state.detail = item;
+  els.resultsCard.style.display = 'none';
+  els.detailCard.style.display = 'block';
+  renderDetail(item);
+  els.detailCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderDetail(item) {
+  const posterHtml = item.vod_pic
+    ? `<div class="detail-poster" style="background-image:url('${escapeHtml(item.vod_pic)}')"></div>`
+    : `<div class="detail-poster"></div>`;
+  const meta = [];
+  if (item.vod_year) meta.push(`<span>📅 ${escapeHtml(item.vod_year)}</span>`);
+  if (item.vod_area) meta.push(`<span>🌍 ${escapeHtml(item.vod_area)}</span>`);
+  if (item.vod_remarks) meta.push(`<span>⭐ ${escapeHtml(item.vod_remarks)}</span>`);
+  if (item.type_name) meta.push(`<span>🎬 ${escapeHtml(item.type_name)}</span>`);
+
+  const sourcesHtml = item.lines.map((l, i) =>
+    `<div class="source-tab${i === 0 ? ' active' : ''}" data-l="${i}">${escapeHtml(l.source)} (${l.episodes.length})</div>`
+  ).join('');
+
+  els.detailContent.innerHTML = `
+    <div class="detail-head">
+      ${posterHtml}
+      <div class="detail-info">
+        <h2>${escapeHtml(item.vod_name)}</h2>
+        <div class="sub">${meta.join('')}</div>
+        ${item.vod_content ? `<div class="desc">${item.vod_content.replace(/<[^>]+>/g, '')}</div>` : ''}
+      </div>
+    </div>
+    <label>Fuentes disponibles</label>
+    <div class="source-tabs" id="sourceTabs">${sourcesHtml}</div>
+    <label>Episodios</label>
+    <div class="episodes" id="episodes"></div>
+  `;
+
+  els.detailContent.querySelectorAll('.source-tab').forEach(tab => {
+    tab.onclick = () => {
+      els.detailContent.querySelectorAll('.source-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      renderEpisodes(item, parseInt(tab.dataset.l, 10));
+    };
+  });
+
+  renderEpisodes(item, 0);
+}
+
+function renderEpisodes(item, lineIdx) {
+  const line = item.lines[lineIdx];
+  const wrap = $('episodes');
+  if (!line) { wrap.innerHTML = ''; return; }
+  wrap.innerHTML = line.episodes.map((ep, i) => {
+    const title = `${item.vod_name} — ${ep.name}`;
+    return `<div class="episode" data-e="${i}" title="${escapeHtml(ep.name)}">${escapeHtml(ep.name)}</div>`;
+  }).join('');
+
+  wrap.querySelectorAll('.episode').forEach(el => {
+    el.onclick = () => {
+      const i = parseInt(el.dataset.e, 10);
+      const ep = line.episodes[i];
+      const fullTitle = `${item.vod_name} · ${ep.name}`;
+      playUrl(ep.url, fullTitle);
+      addToQueue({ url: ep.url, title: fullTitle, source: line.source });
+      markEpisodePlaying(lineIdx, i);
+    };
+  });
+}
+
+function markEpisodePlaying(lineIdx, epIdx) {
+  els.detailContent.querySelectorAll('.source-tab').forEach((t, i) => {
+    t.classList.toggle('active', i === lineIdx);
+  });
+  renderEpisodes(state.detail, lineIdx);
+  const eps = document.querySelectorAll('.episode');
+  if (eps[epIdx]) eps[epIdx].classList.add('playing');
+}
+
+// ============ REPRODUCCIÓN ============
+function playUrl(url, title) {
+  if (!url) return;
+  const player = els.player;
+  // limpiar HLS anterior
+  if (state.hls) { try { state.hls.destroy(); } catch {} state.hls = null; }
+
+  els.nowPlaying.textContent = title;
+  els.nowPlaying.classList.add('live');
+  els.overlay.classList.add('hidden');
+
+  const isM3U8 = /\.m3u8(\?|$)/i.test(url);
+
+  if (isM3U8) {
+    if (window.Hls && Hls.isSupported()) {
+      const hls = new Hls({ enableWorker: true, lowLatencyMode: false });
+      hls.loadSource(url);
+      hls.attachMedia(player);
+      state.hls = hls;
+      hls.on(Hls.Events.ERROR, (ev, data) => {
+        if (data.fatal) {
+          console.error('HLS fatal:', data);
+          toast('Error de reproducción: ' + data.type, 4000);
+        }
+      });
+    } else if (player.canPlayType('application/vnd.apple.mpegurl')) {
+      player.src = url;
+    } else {
+      toast('HLS no soportado en este navegador', 4000);
+      return;
+    }
+  } else {
+    player.src = url;
+  }
+
+  player.play().catch(e => {
+    console.warn('autoplay bloqueado:', e);
+    els.overlay.classList.remove('hidden');
+    els.overlay.innerHTML = '<div><span class="icon">▶</span><div>Pulsa play para reproducir</div></div>';
+  });
+
+  // guardar historial
+  saveHistory({ url, title, ts: Date.now() });
 }
 
 // ============ COLA ============
 let queueSeq = 0;
 
+function addToQueue({ url, title, source }) {
+  // Evitar duplicados exactos
+  if (state.queue.some(q => q.url === url)) return;
+  const item = { id: ++queueSeq, url, title, source: source || '', state: 'En cola' };
+  state.queue.push(item);
+  renderQueue();
+}
+
 function renderQueue() {
-  if (state.queue.length === 0) {
-    els.queue.innerHTML = '<div class="empty">La cola está vacía, yera</div>';
-    return;
-  }
+  els.queueCard.style.display = state.queue.length > 0 ? 'block' : 'none';
+  if (state.queue.length === 0) { els.queue.innerHTML = ''; return; }
   els.queue.innerHTML = state.queue.map((q, i) => `
-    <div class="queue-item ${state.current === q ? 'playing' : ''} ${q.state === 'Completado' ? 'done' : ''}" data-id="${q.id}">
+    <div class="queue-item ${state.current === q ? 'playing' : ''}" data-id="${q.id}">
       <span class="idx">${i + 1}</span>
       <div class="body">
-        <div class="name" title="${q.name}">${q.name}</div>
-        <div class="meta">${fmtSize(q.size)} · ${q.state}</div>
+        <div class="name" title="${escapeHtml(q.title)}">${escapeHtml(q.title)}</div>
+        <div class="meta">${escapeHtml(q.source)}</div>
       </div>
-      <span class="state">${q.state}</span>
       <div class="actions">
         <button data-act="play" data-id="${q.id}" title="Reproducir">▶</button>
         <button data-act="remove" data-id="${q.id}" title="Quitar">✕</button>
@@ -514,471 +659,112 @@ function renderQueue() {
 
   els.queue.querySelectorAll('button').forEach(btn => {
     btn.onclick = () => {
-      const id = btn.dataset.id;
-      if (btn.dataset.act === 'remove') removeFromQueue(id);
-      if (btn.dataset.act === 'play') {
-        const item = state.queue.find(q => q.id === id);
-        if (item && item.file) playItem(item);
+      const id = parseInt(btn.dataset.id, 10);
+      if (btn.dataset.act === 'remove') {
+        const idx = state.queue.findIndex(q => q.id === id);
+        if (idx !== -1) {
+          const [it] = state.queue.splice(idx, 1);
+          if (state.current === it) { state.current = null; els.player.pause(); }
+          renderQueue();
+        }
+      } else if (btn.dataset.act === 'play') {
+        const it = state.queue.find(q => q.id === id);
+        if (it) {
+          state.current = it;
+          playUrl(it.url, it.title);
+          renderQueue();
+        }
       }
     };
   });
 }
 
-function removeFromQueue(id) {
-  const idx = state.queue.findIndex(q => q.id === id);
-  if (idx === -1) return;
-  const [item] = state.queue.splice(idx, 1);
-  if (item.torrent && item.torrent.destroy) {
-    try { item.torrent.destroy(); } catch {}
-  }
-  if (state.current === item) {
-    state.current = null;
-    els.player.pause();
-    els.player.removeAttribute('src');
-    els.player.load();
-    playNext();
-  }
-  renderQueue();
+// ============ HISTORIAL ============
+function saveHistory(entry) {
+  const list = state.history.filter(h => h.url !== entry.url);
+  list.unshift(entry);
+  state.history = list.slice(0, 30);
+  localStorage.setItem('tt_history', JSON.stringify(state.history));
 }
 
-function addToQueue(source) {
-  const id = ++queueSeq;
-  const isFile = (typeof File !== 'undefined') && (source instanceof File);
-  const displayName = isFile ? source.name : 'Obteniendo metadatos…';
-
-  const item = {
-    id,
-    magnet: isFile ? null : source,
-    file_obj: isFile ? source : null,
-    name: displayName,
-    size: 0,
-    state: 'Cargando…',
-    progress: 0,
-    speed: 0,
-    torrent: null,
-    file: null,
-  };
-  state.queue.push(item);
-  renderQueue();
-
-  const onTorrent = t => {
-    const videoFiles = t.files.filter(f => isVideo(f.name));
-    if (videoFiles.length === 0) {
-      item.state = 'Sin video';
-      item.name = t.name || item.name;
-      renderQueue();
-      return;
-    }
-    const file = videoFiles.sort((a, b) => b.length - a.length)[0];
-    item.torrent = t;
-    item.file = file;
-    item.name = file.name;
-    item.size = file.length;
-    item.state = 'En cola';
-    renderQueue();
-    toast('Torrent listo: ' + file.name);
-    if (!state.current) playNext();
-  };
-
-  const startTorrent = input => {
-    try {
-      const torrent = state.client.add(input, onTorrent);
-      torrent.on('error', err => {
-        item.state = 'Error';
-        item.name = err.message || 'Error del torrent';
-        renderQueue();
-      });
-      torrent.on('download', () => {
-        item.progress = torrent.progress;
-        item.speed = torrent.downloadSpeed;
-        if (state.current === item) updateStats();
-        renderQueue();
-      });
-    } catch (e) {
-      item.state = 'Error';
-      item.name = e.message;
-      renderQueue();
-    }
-  };
-
-  if (isFile) {
-    // FIX: WebTorrent espera Uint8Array, no ArrayBuffer
-    source.arrayBuffer()
-      .then(buf => startTorrent(new Uint8Array(buf)))
-      .catch(e => {
-        item.state = 'Error';
-        item.name = 'Archivo inválido';
-        renderQueue();
-        toast('No se pudo leer el .torrent: ' + e.message, 4000);
-      });
-  } else {
-    startTorrent(source);
-  }
-}
-
-// ============ REPRODUCCIÓN ============
-function playNext() {
-  const next = state.queue.find(q => q.file && q.state === 'En cola');
-  if (!next) {
-    els.overlay.classList.remove('hidden');
-    els.overlay.innerHTML = '<div><span class="icon">📺</span><div>Cola vacía — añade otro torrent</div></div>';
-    els.nowPlaying.textContent = '— sin reproducción —';
-    els.nowPlaying.classList.remove('live');
+function showHistory() {
+  if (state.history.length === 0) {
+    toast('Sin historial todavía');
     return;
   }
-  playItem(next);
-}
-
-async function playItem(item) {
-  if (state.current === item && !els.player.paused) return;
-
-  if (state.current && state.current !== item) {
-    state.current.state = 'En cola';
-    state.current = null;
-  }
-
-  state.current = item;
-  item.state = 'Reproduciendo';
-  els.nowPlaying.textContent = item.name;
-  els.nowPlaying.classList.add('live');
-  renderQueue();
-  els.subSelect.disabled = true;
-  els.subSelect.innerHTML = '<option value="">— Buscando subtítulos… —</option>';
-  els.subStatus.textContent = '';
-  els.subSearchBtn.disabled = true;
-
-  try {
-    if (state.swReady) {
-      const url = item.file.streamURL;
-      if (url) {
-        els.player.src = url;
-        els.player.load();
-        await els.player.play().catch(e => {
-          console.warn('Autoplay bloqueado:', e);
-          els.overlay.classList.remove('hidden');
-          els.overlay.innerHTML = '<div><span class="icon">▶</span><div>Pulsa play para reproducir</div></div>';
-        });
-        els.overlay.classList.add('hidden');
-      } else {
-        throw new Error('streamURL vacío');
-      }
-    } else {
-      throw new Error('SW no disponible');
-    }
-  } catch (e) {
-    els.overlay.classList.remove('hidden');
-    els.overlay.innerHTML = '<div><span class="icon">⚠️</span><div>No se puede transmitir este torrent</div></div>';
-    console.error(e);
-    toast('Error: ' + e.message, 4000);
-  }
-
-  const subsInTorrent = item.torrent.files.filter(f => /\.(srt|vtt)$/i.test(f.name));
-  if (subsInTorrent.length > 0) {
-    attachTorrentSubtitle(subsInTorrent[0]);
-  } else {
-    if (state.osKey && item.file) {
-      searchSubtitles(item.file);
-    } else {
-      els.subSelect.innerHTML = '<option value="">— Sin subtítulos (configura API Key) —</option>';
-    }
-  }
-  els.subSearchBtn.disabled = false;
-}
-
-function updateStats() {
-  const cur = state.current;
-  if (!cur) return;
-  const pct = Math.round((cur.torrent?.progress || 0) * 100);
-  els.stats.textContent = `↓ ${fmtSpeed(cur.speed)} · ${pct}%`;
-  els.progressBar.style.width = pct + '%';
-}
-
-els.player.addEventListener('ended', () => {
-  if (state.current) {
-    state.current.state = 'Completado';
-    state.current = null;
-  }
-  playNext();
-});
-
-els.player.addEventListener('error', () => {
-  toast('Error de reproducción: códec no soportado o torrent sin peers', 4000);
-});
-
-// ============ SUBTÍTULOS ============
-async function attachTorrentSubtitle(file) {
-  try {
-    const buf = await file.arrayBuffer();
-    const text = new TextDecoder('utf-8').decode(buf);
-    const vtt = /\.vtt$/i.test(file.name) ? text : srtToVtt(text);
-    addSubtitleTrack(vtt, 'Torrent', 'es');
-    els.subStatus.textContent = `Subtítulo del torrent aplicado: ${file.name}`;
-    els.subStatus.className = 'status ok';
-  } catch (e) {
-    console.error(e);
-    els.subStatus.textContent = 'No se pudo leer el subtítulo del torrent';
-    els.subStatus.className = 'status err';
-  }
-}
-
-function addSubtitleTrack(vttContent, label, lang = 'es') {
-  els.player.querySelectorAll('track').forEach(t => t.remove());
-  const blob = new Blob([vttContent], { type: 'text/vtt' });
-  const url = URL.createObjectURL(blob);
-  const track = document.createElement('track');
-  track.kind = 'subtitles';
-  track.label = label;
-  track.srclang = lang;
-  track.src = url;
-  track.default = true;
-  els.player.appendChild(track);
-  if (els.player.textTracks.length > 0) {
-    els.player.textTracks[els.player.textTracks.length - 1].mode = 'showing';
-  }
-}
-
-function srtToVtt(srt) {
-  return 'WEBVTT\n\n' + srt
-    .replace(/\r\n/g, '\n')
-    .replace(/\r/g, '\n')
-    .replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g, '$1.$2');
-}
-
-// ============ OPENSUBTITLES ============
-async function computeOpenSubtitlesHash(file) {
-  const CHUNK = 65536;
-  const size = file.size || file.length;
-  if (size < CHUNK * 2) return size.toString(16).padStart(16, '0');
-
-  const firstChunk = await file.slice(0, CHUNK).arrayBuffer();
-  const lastChunk = await file.slice(size - CHUNK).arrayBuffer();
-  const firstView = new DataView(firstChunk);
-  const lastView = new DataView(lastChunk);
-
-  let hash = BigInt(size);
-  for (let i = 0; i < CHUNK; i += 8) hash += firstView.getBigUint64(i, true);
-  for (let i = 0; i < CHUNK; i += 8) hash += lastView.getBigUint64(i, true);
-  hash = hash & 0xFFFFFFFFFFFFFFFFn;
-  return hash.toString(16).padStart(16, '0');
-}
-
-async function osLogin() {
-  if (!state.osUser || !state.osPass) return null;
-  try {
-    const res = await fetch('https://api.opensubtitles.com/api/v1/login', {
-      method: 'POST',
-      headers: {
-        'Api-Key': state.osKey,
-        'Content-Type': 'application/json',
-        'User-Agent': 'TorrenTube v1.0',
-      },
-      body: JSON.stringify({ username: state.osUser, password: state.osPass }),
-    });
-    const data = await res.json();
-    return data.token || null;
-  } catch (e) {
-    console.error(e);
-    return null;
-  }
-}
-
-async function searchSubtitles(file) {
-  if (!state.osKey) {
-    els.subStatus.textContent = 'Sin API Key configurada.';
-    return;
-  }
-  els.subStatus.textContent = 'Calculando hash…';
-  els.subSelect.innerHTML = '<option value="">Buscando…</option>';
-
-  try {
-    const hash = await computeOpenSubtitlesHash(file);
-    const params = new URLSearchParams({
-      moviehash: hash,
-      moviebytesize: file.size || file.length,
-      languages: 'es,en',
-    });
-    const res = await fetch(`https://api.opensubtitles.com/api/v1/subtitles?${params}`, {
-      headers: {
-        'Api-Key': state.osKey,
-        'Content-Type': 'application/json',
-        'User-Agent': 'TorrenTube v1.0',
-      },
-    });
-    const data = await res.json();
-    const results = (data.data || []).slice(0, 20);
-
-    if (results.length === 0) {
-      els.subSelect.innerHTML = '<option value="">— Sin resultados —</option>';
-      els.subStatus.textContent = 'No se encontraron subtítulos por hash. Prueba búsqueda manual.';
-      return;
-    }
-
-    els.subSelect.innerHTML = '<option value="">— Selecciona un subtítulo —</option>';
-    results.forEach((sub, i) => {
-      const opt = document.createElement('option');
-      opt.value = i;
-      const lang = sub.attributes.language;
-      const rel = sub.attributes.release || '(sin nombre)';
-      opt.textContent = `${lang.toUpperCase()} · ${rel}`;
-      els.subSelect.appendChild(opt);
-    });
-    els.subSelect.disabled = false;
-    els.subSelect._subs = results;
-    els.subStatus.textContent = `${results.length} subtítulos encontrados.`;
-    els.subStatus.className = 'status ok';
-  } catch (e) {
-    console.error(e);
-    els.subStatus.textContent = 'Error en búsqueda: ' + e.message;
-    els.subStatus.className = 'status err';
-  }
-}
-
-els.subSelect.onchange = async () => {
-  const idx = els.subSelect.value;
-  if (idx === '') return;
-  const sub = els.subSelect._subs?.[idx];
-  if (!sub) return;
-
-  els.subStatus.textContent = 'Descargando subtítulo…';
-  els.subStatus.className = 'status';
-  try {
-    const token = await osLogin();
-    const headers = {
-      'Api-Key': state.osKey,
-      'Content-Type': 'application/json',
-      'User-Agent': 'TorrenTube v1.0',
+  const html = state.history.map((h, i) => `
+    <div class="queue-item" data-i="${i}">
+      <span class="idx">${i + 1}</span>
+      <div class="body">
+        <div class="name" title="${escapeHtml(h.title)}">${escapeHtml(h.title)}</div>
+        <div class="meta">${new Date(h.ts).toLocaleString()}</div>
+      </div>
+      <div class="actions">
+        <button data-act="play" data-i="${i}" title="Reproducir">▶</button>
+      </div>
+    </div>
+  `).join('');
+  els.queueCard.style.display = 'block';
+  els.queue.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem">
+      <strong style="font-size:.9rem">Historial reciente</strong>
+      <button class="ghost sm" id="closeHistory">Cerrar</button>
+    </div>${html}`;
+  $('closeHistory').onclick = () => { renderQueue(); };
+  els.queue.querySelectorAll('button[data-act="play"]').forEach(btn => {
+    btn.onclick = () => {
+      const h = state.history[parseInt(btn.dataset.i, 10)];
+      if (h) { playUrl(h.url, h.title); toast('Reproduciendo desde historial'); }
     };
-    if (token) headers['Authorization'] = 'Bearer ' + token;
+  });
+}
 
-    const dlRes = await fetch('https://api.opensubtitles.com/api/v1/download', {
-      method: 'POST',
-      headers,
-      body: JSON.stringify({ file_id: sub.attributes.files[0].file_id }),
-    });
-    const dlData = await dlRes.json();
-    if (!dlData.link) throw new Error('Sin enlace de descarga (¿faltan credenciales?)');
-
-    const subRes = await fetch(dlData.link);
-    const subText = await subRes.text();
-    const vtt = /\.vtt$/i.test(dlData.file_name || '') ? subText : srtToVtt(subText);
-    addSubtitleTrack(vtt, sub.attributes.language, sub.attributes.language);
-    els.subStatus.textContent = 'Subtítulo aplicado ✓';
-    els.subStatus.className = 'status ok';
+// ============ EVENTOS ============
+els.searchBtn.onclick = async () => {
+  const q = els.searchInput.value.trim();
+  if (!q) return;
+  els.detailCard.style.display = 'none';
+  els.resultsCard.style.display = 'none';
+  els.searchStatus.textContent = `Buscando "${q}" en ${APIS.length} fuentes...`;
+  els.searchStatus.className = 'status';
+  els.searchBtn.disabled = true;
+  try {
+    const { items, okApis, failApis } = await searchAll(q);
+    state.results = items;
+    renderResults();
+    els.searchStatus.textContent = okApis.length > 0
+      ? `✓ ${items.length} resultados · ${okApis.length}/${APIS.length} fuentes respondieron`
+      : '✗ Ninguna fuente respondió. Revisa tu conexión o inténtalo más tarde.';
+    els.searchStatus.className = okApis.length > 0 ? 'status ok' : 'status err';
   } catch (e) {
-    console.error(e);
-    els.subStatus.textContent = 'Error: ' + e.message;
-    els.subStatus.className = 'status err';
+    els.searchStatus.textContent = 'Error: ' + e.message;
+    els.searchStatus.className = 'status err';
+  } finally {
+    els.searchBtn.disabled = false;
   }
 };
 
-els.subSearchBtn.onclick = () => {
-  if (state.current?.file) searchSubtitles(state.current.file);
-};
-
-// ============ OPENSUBTITLES CONFIG ============
-els.osKey.value = state.osKey;
-els.osUser.value = state.osUser;
-els.osPass.value = state.osPass;
-els.osSave.onclick = () => {
-  state.osKey = els.osKey.value.trim();
-  state.osUser = els.osUser.value.trim();
-  state.osPass = els.osPass.value;
-  localStorage.setItem('os_key', state.osKey);
-  localStorage.setItem('os_user', state.osUser);
-  localStorage.setItem('os_pass', state.osPass);
-  els.osStatus.textContent = state.osKey ? 'Guardado ✓' : 'Sin API Key';
-  els.osStatus.className = state.osKey ? 'status ok' : 'status';
-};
-
-// ============ AÑADIR MAGNET ============
-els.addBtn.onclick = () => {
-  const magnet = els.magnetInput.value.trim();
-  if (!magnet) return;
-  if (!magnet.startsWith('magnet:') && !magnet.match(/^https?:\/\/.+\.torrent/i)) {
-    els.addStatus.textContent = 'Debe ser un magnet: o URL .torrent';
-    els.addStatus.className = 'status err';
-    return;
-  }
-  els.magnetInput.value = '';
-  els.addStatus.textContent = 'Añadiendo…';
-  els.addStatus.className = 'status';
-  addToQueue(magnet);
-  setTimeout(() => { els.addStatus.textContent = ''; }, 2000);
-};
-
-els.magnetInput.addEventListener('keydown', e => {
-  if (e.key === 'Enter') els.addBtn.click();
+els.searchInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter') els.searchBtn.click();
 });
 
-// ============ SUBIR ARCHIVO .TORRENT ============
-els.pickFileBtn.onclick = () => els.torrentFile.click();
-
-els.torrentFile.onchange = e => {
-  const file = e.target.files[0];
-  if (!file) return;
-  if (!file.name.toLowerCase().endsWith('.torrent')) {
-    els.addStatus.textContent = 'El archivo debe ser .torrent';
-    els.addStatus.className = 'status err';
-    return;
-  }
-  els.addStatus.textContent = `Añadiendo archivo: ${file.name}`;
-  els.addStatus.className = 'status ok';
-  addToQueue(file);
-  els.torrentFile.value = '';
-  setTimeout(() => { els.addStatus.textContent = ''; }, 2500);
+els.backBtn.onclick = () => {
+  els.detailCard.style.display = 'none';
+  els.resultsCard.style.display = 'block';
 };
 
-// Drag & drop
-['dragenter', 'dragover'].forEach(evt => {
-  els.dropZone.addEventListener(evt, e => {
-    e.preventDefault();
-    e.stopPropagation();
-    els.dropZone.classList.add('hover');
-  });
-});
+els.historyBtn.onclick = showHistory;
 
-['dragleave', 'drop'].forEach(evt => {
-  els.dropZone.addEventListener(evt, e => {
-    e.preventDefault();
-    e.stopPropagation();
-    els.dropZone.classList.remove('hover');
-  });
-});
-
-els.dropZone.addEventListener('drop', e => {
-  const file = e.dataTransfer.files[0];
-  if (!file) return;
-  if (!file.name.toLowerCase().endsWith('.torrent')) {
-    els.addStatus.textContent = 'Solo se aceptan archivos .torrent';
-    els.addStatus.className = 'status err';
-    return;
-  }
-  els.addStatus.textContent = `Añadiendo archivo: ${file.name}`;
-  els.addStatus.className = 'status ok';
-  addToQueue(file);
-  setTimeout(() => { els.addStatus.textContent = ''; }, 2500);
-});
-
-// ============ ATAJOS ============
 document.addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT') return;
   if (e.key === ' ' && state.current) { e.preventDefault(); els.player.paused ? els.player.play() : els.player.pause(); }
-  if (e.key === 'ArrowRight' && state.current) els.player.currentTime += 5;
-  if (e.key === 'ArrowLeft' && state.current) els.player.currentTime -= 5;
+  if (e.key === 'ArrowRight') els.player.currentTime += 5;
+  if (e.key === 'ArrowLeft') els.player.currentTime -= 5;
   if (e.key === 'f') els.player.requestFullscreen?.();
-  if (e.key === 'n') playNext();
 });
 
 // ============ INIT ============
-(async () => {
-  await initSW();
-  if (!state.swReady) {
-    els.overlay.innerHTML = '<div><span class="icon">⚠️</span><div>Falta sw.min.js — descárgalo y súbelo al repo</div></div>';
-  }
-  els.addStatus.textContent = state.swReady ? 'Listo. Pega un magnet o sube un .torrent.' : 'Motor no listo.';
-  els.addStatus.className = state.swReady ? 'status ok' : 'status warn';
-})();
-
+els.searchInput.focus();
 </script>
 </body>
 </html>
