@@ -3,79 +3,352 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Onda TorrenTube</title>
+<title>TorrenTube</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230a0e14'/%3E%3Cpath d='M30 35h40v8H56v27h-8V43H30z' fill='%2300e0b8'/%3E%3C/svg%3E">
 <style>
 :root{
-  --bg:#0a0e14; --card:#131a24; --line:#1f2a37; --text:#e6edf3;
-  --muted:#8b949e; --accent:#00e0b8; --accent2:#3b82f6; --warn:#f59e0b; --err:#ef4444;
+  --bg:#070b10; --bg2:#0a0f16; --card:#0f1620; --card2:#131c28;
+  --line:#1c2735; --line2:#243242;
+  --text:#e8eef5; --muted:#7d8b9c; --dim:#556170;
+  --accent:#00e0b8; --accent2:#22d3ee; --accent3:#3b82f6;
+  --warn:#f59e0b; --err:#ef4444;
+  --glow:0 0 24px rgba(0,224,184,.18);
+  --shadow:0 8px 32px rgba(0,0,0,.45);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
-header{padding:1.2rem 2rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(10,14,20,.85);backdrop-filter:blur(10px);z-index:10}
-header h1{font-size:1.4rem;font-weight:600;letter-spacing:-.02em}
-header h1 span{color:var(--accent)}
-header .dot{width:8px;height:8px;border-radius:50%;background:var(--err);display:inline-block;margin-right:6px}
-header .dot.ok{background:var(--accent)}
-main{max-width:1100px;margin:0 auto;padding:2rem 1.5rem}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.5rem;margin-bottom:1.25rem}
+html,body{height:100%}
+body{
+  background:
+    radial-gradient(1200px 600px at 15% -10%, rgba(0,224,184,.08), transparent 60%),
+    radial-gradient(900px 500px at 85% 110%, rgba(59,130,246,.07), transparent 60%),
+    linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%);
+  background-attachment:fixed;
+  color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+  line-height:1.5;
+}
+
+/* ---------- HEADER ---------- */
+header{
+  padding:1.5rem 2rem 1.25rem;
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--line);
+  position:sticky;top:0;z-index:20;
+  background:rgba(7,11,16,.75);
+  backdrop-filter:blur(14px) saturate(140%);
+  -webkit-backdrop-filter:blur(14px) saturate(140%);
+}
+.brand{display:flex;flex-direction:column;gap:.15rem}
+.brand h1{
+  font-size:1.6rem;font-weight:700;letter-spacing:-.03em;
+  background:linear-gradient(90deg, var(--accent) 0%, var(--accent2) 55%, var(--accent3) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  line-height:1.1;
+}
+.brand .tagline{
+  font-size:.78rem;color:var(--muted);font-style:italic;
+  letter-spacing:.01em;font-weight:400;
+}
+#swStatus{
+  font-size:.82rem;color:var(--muted);
+  display:flex;align-items:center;gap:.5rem;
+  padding:.45rem .85rem;border-radius:99px;
+  background:var(--card);border:1px solid var(--line);
+  white-space:nowrap;
+}
+#swStatus .dot{
+  width:8px;height:8px;border-radius:50%;background:var(--err);
+  box-shadow:0 0 8px rgba(239,68,68,.6);
+  animation:pulse 2s infinite;
+}
+#swStatus .dot.ok{background:var(--accent);box-shadow:0 0 10px rgba(0,224,184,.7)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+
+/* ---------- LAYOUT ---------- */
+main{max-width:1100px;margin:0 auto;padding:2rem 1.5rem 3rem}
+
+/* ---------- CARDS ---------- */
+.card{
+  background:linear-gradient(180deg, var(--card) 0%, var(--card2) 100%);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:1.6rem;
+  margin-bottom:1.25rem;
+  box-shadow:var(--shadow);
+  position:relative;
+  overflow:hidden;
+}
+.card::before{
+  content:"";position:absolute;inset:0;border-radius:16px;
+  padding:1px;
+  background:linear-gradient(135deg, rgba(0,224,184,.15), transparent 40%, transparent 60%, rgba(59,130,246,.12));
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;
+  pointer-events:none;
+}
+
+label{
+  display:block;font-size:.75rem;color:var(--muted);
+  margin-bottom:.55rem;text-transform:uppercase;
+  letter-spacing:.08em;font-weight:600;
+}
+
+/* ---------- INPUTS & BUTTONS ---------- */
 .row{display:flex;gap:.75rem;flex-wrap:wrap;align-items:center}
-input[type=text],input[type=password]{flex:1;min-width:200px;background:#0d1117;border:1px solid var(--line);color:var(--text);padding:.8rem 1rem;border-radius:9px;font-size:.95rem;font-family:inherit}
-input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,224,184,.15)}
-button{background:var(--accent);color:#0a0e14;border:0;padding:.8rem 1.2rem;border-radius:9px;font-weight:600;cursor:pointer;font-size:.95rem;transition:.15s}
-button:hover{filter:brightness(1.1)}
-button:disabled{opacity:.5;cursor:not-allowed}
-button.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
-button.ghost:hover{border-color:var(--accent);color:var(--accent)}
-button.sm{padding:.5rem .8rem;font-size:.85rem}
-label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:.35rem;text-transform:uppercase;letter-spacing:.05em}
-.status{font-size:.85rem;color:var(--muted);margin-top:.75rem}
+input[type=text],input[type=password]{
+  flex:1;min-width:200px;
+  background:#0a1119;
+  border:1px solid var(--line2);
+  color:var(--text);
+  padding:.85rem 1.1rem;border-radius:10px;
+  font-size:.95rem;font-family:inherit;
+  transition:.2s;
+}
+input[type=text]::placeholder,input[type=password]::placeholder{color:var(--dim)}
+input[type=text]:focus,input[type=password]:focus{
+  outline:none;border-color:var(--accent);
+  box-shadow:0 0 0 3px rgba(0,224,184,.15);
+  background:#0d1620;
+}
+button{
+  background:linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+  color:#04141a;border:0;
+  padding:.85rem 1.35rem;border-radius:10px;
+  font-weight:700;cursor:pointer;font-size:.95rem;
+  transition:.2s;letter-spacing:.01em;
+  box-shadow:0 4px 16px rgba(0,224,184,.25);
+}
+button:hover:not(:disabled){
+  transform:translateY(-1px);
+  box-shadow:0 6px 22px rgba(0,224,184,.38);
+  filter:brightness(1.08);
+}
+button:active:not(:disabled){transform:translateY(0)}
+button:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+button.ghost{
+  background:transparent;color:var(--text);
+  border:1px solid var(--line2);box-shadow:none;
+  font-weight:600;
+}
+button.ghost:hover:not(:disabled){
+  border-color:var(--accent);color:var(--accent);
+  background:rgba(0,224,184,.06);
+  transform:none;box-shadow:0 0 0 3px rgba(0,224,184,.1);
+}
+button.sm{padding:.5rem .85rem;font-size:.83rem}
+
+.status{font-size:.84rem;color:var(--muted);margin-top:.75rem;transition:.2s}
 .status.ok{color:var(--accent)}
 .status.err{color:var(--err)}
 .status.warn{color:var(--warn)}
 
-.player-wrap{position:relative;background:#000;border-radius:14px;overflow:hidden;aspect-ratio:16/9;margin-bottom:1rem}
+/* ---------- DROP ZONE ---------- */
+.drop-zone{
+  margin-top:.85rem;
+  border:2px dashed var(--line2);
+  border-radius:12px;
+  padding:1.1rem;
+  text-align:center;
+  color:var(--muted);
+  font-size:.86rem;
+  transition:.2s;
+  background:rgba(255,255,255,.01);
+  cursor:pointer;
+}
+.drop-zone:hover{border-color:var(--dim);background:rgba(255,255,255,.02)}
+.drop-zone.hover{
+  border-color:var(--accent);color:var(--accent);
+  background:rgba(0,224,184,.06);
+  box-shadow:var(--glow);
+}
+
+/* ---------- PLAYER ---------- */
+.player-wrap{
+  position:relative;background:#000;
+  border-radius:14px;overflow:hidden;
+  aspect-ratio:16/9;margin-bottom:1rem;
+  box-shadow:0 12px 40px rgba(0,0,0,.6), inset 0 0 0 1px var(--line);
+}
 video{width:100%;height:100%;display:block;background:#000}
-.player-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);color:var(--text);font-size:1rem;text-align:center;padding:1rem;pointer-events:none;transition:opacity .3s}
+.player-overlay{
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at center, rgba(0,0,0,.5), rgba(0,0,0,.85));
+  color:var(--text);font-size:.95rem;text-align:center;
+  padding:1.5rem;pointer-events:none;transition:opacity .4s;
+  backdrop-filter:blur(2px);
+}
 .player-overlay.hidden{opacity:0}
+.player-overlay .icon{
+  font-size:2.5rem;margin-bottom:.75rem;display:block;
+  opacity:.5;
+}
 
-.player-info{display:flex;gap:1rem;flex-wrap:wrap;align-items:center;font-size:.85rem;color:var(--muted);margin-bottom:1rem}
-.player-info .pill{background:#0d1117;border:1px solid var(--line);padding:.35rem .7rem;border-radius:20px;font-family:ui-monospace,monospace;font-size:.8rem}
-.progress{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin-top:.5rem}
-.progress>div{height:100%;background:var(--accent);width:0;transition:width .25s}
+.player-info{
+  display:flex;gap:.75rem;flex-wrap:wrap;align-items:center;
+  font-size:.85rem;color:var(--muted);margin-bottom:1rem;
+}
+.player-info .pill{
+  background:#0a1119;border:1px solid var(--line2);
+  padding:.4rem .8rem;border-radius:99px;
+  font-family:ui-monospace,"SF Mono",Menlo,monospace;
+  font-size:.78rem;color:var(--text);
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.player-info .pill.live{
+  color:var(--accent);border-color:rgba(0,224,184,.35);
+  background:rgba(0,224,184,.08);
+}
+.progress{
+  height:4px;background:var(--line);border-radius:99px;
+  overflow:hidden;margin-top:.35rem;
+}
+.progress>div{
+  height:100%;
+  background:linear-gradient(90deg, var(--accent), var(--accent2));
+  width:0;transition:width .3s ease;
+  box-shadow:0 0 10px rgba(0,224,184,.6);
+}
 
-.sub-row{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;margin-top:1rem}
-.sub-row select{background:#0d1117;border:1px solid var(--line);color:var(--text);padding:.6rem .8rem;border-radius:9px;font-size:.9rem;min-width:220px;flex:1}
+/* ---------- SUBTITLES ROW ---------- */
+.sub-row{
+  display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;
+  margin-top:1.1rem;padding-top:1.1rem;
+  border-top:1px solid var(--line);
+}
+.sub-row label{margin:0;flex-shrink:0}
+.sub-row select{
+  background:#0a1119;border:1px solid var(--line2);
+  color:var(--text);padding:.6rem .9rem;
+  border-radius:9px;font-size:.88rem;
+  min-width:200px;flex:1;cursor:pointer;
+  transition:.2s;
+}
+.sub-row select:hover:not(:disabled){border-color:var(--dim)}
+.sub-row select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,224,184,.15)}
+.sub-row select:disabled{opacity:.5;cursor:not-allowed}
 
-.queue-item{display:flex;align-items:center;gap:.75rem;padding:.85rem .5rem;border-bottom:1px solid var(--line)}
+/* ---------- QUEUE ---------- */
+.queue-item{
+  display:flex;align-items:center;gap:.85rem;
+  padding:.9rem .5rem;
+  border-bottom:1px solid var(--line);
+  transition:.15s;
+  border-radius:8px;
+}
 .queue-item:last-child{border-bottom:0}
-.queue-item .idx{color:var(--muted);font-family:ui-monospace,monospace;font-size:.85rem;min-width:1.5rem}
+.queue-item:hover{background:rgba(255,255,255,.02)}
+.queue-item.playing{
+  background:linear-gradient(90deg, rgba(0,224,184,.08), transparent 70%);
+  border-left:2px solid var(--accent);
+  padding-left:.75rem;
+}
+.queue-item .idx{
+  color:var(--dim);font-family:ui-monospace,monospace;
+  font-size:.8rem;min-width:1.6rem;text-align:right;
+}
 .queue-item .body{flex:1;min-width:0}
-.queue-item .name{font-size:.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.queue-item .meta{font-size:.75rem;color:var(--muted);margin-top:2px;font-family:ui-monospace,monospace}
-.queue-item .state{font-size:.75rem;padding:.25rem .6rem;border-radius:12px;background:#0d1117;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
-.queue-item.playing .state{color:var(--accent);border-color:var(--accent)}
-.queue-item.done .state{color:var(--accent2)}
-.queue-item .actions{display:flex;gap:.35rem}
-.empty{text-align:center;color:var(--muted);padding:2rem;font-size:.9rem}
+.queue-item .name{
+  font-size:.9rem;font-weight:500;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.queue-item .meta{
+  font-size:.74rem;color:var(--muted);
+  margin-top:3px;font-family:ui-monospace,monospace;
+}
+.queue-item .state{
+  font-size:.72rem;padding:.3rem .7rem;
+  border-radius:99px;background:#0a1119;
+  border:1px solid var(--line2);
+  color:var(--muted);white-space:nowrap;
+  font-weight:600;letter-spacing:.02em;
+}
+.queue-item.playing .state{
+  color:var(--accent);border-color:rgba(0,224,184,.4);
+  background:rgba(0,224,184,.1);
+}
+.queue-item.playing .state::before{content:"▶ "}
+.queue-item.done .state{
+  color:var(--accent3);border-color:rgba(59,130,246,.4);
+  background:rgba(59,130,246,.1);
+}
+.queue-item .actions{display:flex;gap:.3rem}
+.queue-item .actions button{
+  padding:.35rem .55rem;font-size:.8rem;
+  background:transparent;border:1px solid var(--line2);
+  color:var(--muted);box-shadow:none;
+}
+.queue-item .actions button:hover{
+  border-color:var(--accent);color:var(--accent);
+  background:rgba(0,224,184,.08);transform:none;
+}
+.empty{
+  text-align:center;color:var(--dim);padding:2.5rem 1rem;
+  font-size:.9rem;font-style:italic;
+}
 
-.drop-zone{margin-top:.75rem;border:2px dashed var(--line);border-radius:9px;padding:1rem;text-align:center;color:var(--muted);font-size:.85rem;transition:.15s}
-.drop-zone.hover{border-color:var(--accent);color:var(--accent);background:rgba(0,224,184,.05)}
-
-details{margin-top:1rem}
-details summary{cursor:pointer;color:var(--muted);font-size:.85rem;padding:.5rem 0}
+/* ---------- DETAILS ---------- */
+details{margin-top:.5rem}
+details summary{
+  cursor:pointer;color:var(--muted);font-size:.85rem;
+  padding:.6rem 0;font-weight:600;transition:.15s;
+  list-style:none;
+}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"▸ ";color:var(--accent)}
+details[open] summary::before{content:"▾ "}
 details summary:hover{color:var(--text)}
-details .help{font-size:.85rem;color:var(--muted);line-height:1.7;padding:1rem;background:#0d1117;border-radius:9px;margin-top:.5rem}
-details code{background:#000;padding:.15rem .4rem;border-radius:4px;font-family:ui-monospace,monospace;font-size:.85em;color:var(--accent)}
+details .help{
+  font-size:.85rem;color:var(--muted);line-height:1.75;
+  padding:1.1rem;background:#0a1119;border-radius:11px;
+  margin-top:.5rem;border:1px solid var(--line);
+}
+details a{color:var(--accent);text-decoration:none}
+details a:hover{text-decoration:underline}
+details code{
+  background:#000;padding:.15rem .45rem;border-radius:5px;
+  font-family:ui-monospace,monospace;font-size:.85em;
+  color:var(--accent);
+}
 
-.toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);background:var(--card);border:1px solid var(--line);padding:.8rem 1.2rem;border-radius:9px;font-size:.9rem;box-shadow:0 8px 24px rgba(0,0,0,.5);opacity:0;transition:.3s;pointer-events:none;z-index:100}
-.toast.show{opacity:1}
+/* ---------- TOAST ---------- */
+.toast{
+  position:fixed;bottom:1.5rem;left:50%;
+  transform:translateX(-50%) translateY(20px);
+  background:var(--card2);border:1px solid var(--line2);
+  padding:.85rem 1.3rem;border-radius:11px;
+  font-size:.9rem;color:var(--text);
+  box-shadow:0 12px 40px rgba(0,0,0,.6);
+  opacity:0;transition:.3s ease;pointer-events:none;
+  z-index:100;max-width:90vw;text-align:center;
+  border-left:3px solid var(--accent);
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width:640px){
+  header{padding:1.1rem 1.2rem;flex-direction:column;align-items:flex-start;gap:.75rem}
+  .brand h1{font-size:1.35rem}
+  main{padding:1.5rem 1rem}
+  .card{padding:1.2rem}
+  .row{align-items:stretch}
+  input[type=text],input[type=password]{min-width:0}
+  button{width:100%;justify-content:center}
+  .queue-item .idx{display:none}
+  .queue-item .actions{flex-direction:column}
+}
 </style>
 </head>
 <body>
 
 <header>
-  <h1><span>Onda</span> TorrenTube</h1>
-  <div class="status" id="swStatus"><span class="dot"></span>Comprobando motor…</div>
+  <div class="brand">
+    <h1>TorrenTube</h1>
+    <span class="tagline">Una weaita pa ver weaitas, yera</span>
+  </div>
+  <div id="swStatus"><span class="dot"></span>Comprobando motor…</div>
 </header>
 
 <main>
@@ -87,7 +360,7 @@ details code{background:#000;padding:.15rem .4rem;border-radius:4px;font-family:
       <input type="text" id="magnetInput" placeholder="magnet:?xt=urn:btih:... o URL .torrent">
       <button id="addBtn">Añadir a la cola</button>
     </div>
-    <div class="row" style="margin-top:.75rem">
+    <div class="row" style="margin-top:.85rem">
       <button class="ghost" id="pickFileBtn">📁 Subir archivo .torrent</button>
       <input type="file" id="torrentFile" accept=".torrent" style="display:none">
       <span class="status" style="margin:0">…o arrastra un .torrent aquí</span>
@@ -100,7 +373,12 @@ details code{background:#000;padding:.15rem .4rem;border-radius:4px;font-family:
   <section class="card">
     <div class="player-wrap">
       <video id="player" controls playsinline crossorigin="anonymous"></video>
-      <div class="player-overlay" id="overlay">Pega un magnet o sube un .torrent</div>
+      <div class="player-overlay" id="overlay">
+        <div>
+          <span class="icon">📺</span>
+          <div>Pega un magnet o sube un .torrent pa empezar</div>
+        </div>
+      </div>
     </div>
     <div class="player-info">
       <span class="pill" id="nowPlaying">— sin reproducción —</span>
@@ -109,7 +387,7 @@ details code{background:#000;padding:.15rem .4rem;border-radius:4px;font-family:
     <div class="progress"><div id="progressBar"></div></div>
 
     <div class="sub-row">
-      <label style="margin:0">Subtítulos</label>
+      <label>Subtítulos</label>
       <select id="subSelect" disabled><option value="">— Sin subtítulos —</option></select>
       <button class="ghost sm" id="subSearchBtn" disabled>Buscar</button>
     </div>
@@ -119,16 +397,16 @@ details code{background:#000;padding:.15rem .4rem;border-radius:4px;font-family:
   <!-- Cola -->
   <section class="card">
     <label>Cola de reproducción</label>
-    <div id="queue"><div class="empty">La cola está vacía</div></div>
+    <div id="queue"><div class="empty">La cola está vacía, yera</div></div>
   </section>
 
   <details>
-    <summary>⚙️ Configuración de subtítulos (OpenSubtitles)</summary>
+    <summary>Configuración de subtítulos (OpenSubtitles)</summary>
     <div class="help">
       Para búsqueda automática de subtítulos necesitas una <strong>API Key gratuita</strong> de
-      <a href="https://www.opensubtitles.com" target="_blank" style="color:var(--accent)">opensubtitles.com</a>.<br>
+      <a href="https://www.opensubtitles.com" target="_blank">opensubtitles.com</a>.<br>
       Regístrate, ve a tu perfil → <em>API Key</em>, y pégala aquí. Opcionalmente tus credenciales para descargar.<br><br>
-      <input type="text" id="osKey" placeholder="API Key" style="margin-bottom:.5rem;width:100%">
+      <input type="text" id="osKey" placeholder="API Key" style="margin-bottom:.55rem;width:100%">
       <div class="row">
         <input type="text" id="osUser" placeholder="Usuario (opcional)" style="flex:1">
         <input type="password" id="osPass" placeholder="Contraseña (opcional)" style="flex:1">
@@ -169,7 +447,7 @@ const els = {
 };
 
 // ============ UTILIDADES ============
-function toast(msg, ms = 2600) {
+function toast(msg, ms = 2800) {
   els.toast.textContent = msg;
   els.toast.classList.add('show');
   clearTimeout(toast._t);
@@ -195,7 +473,7 @@ function isVideo(name) {
 // ============ SERVICE WORKER ============
 async function initSW() {
   if (!('serviceWorker' in navigator)) {
-    els.swStatus.innerHTML = '<span class="dot"></span>Sin Service Worker (navegador viejo)';
+    els.swStatus.innerHTML = '<span class="dot"></span>Sin Service Worker';
     return false;
   }
   try {
@@ -206,7 +484,7 @@ async function initSW() {
     return true;
   } catch (e) {
     console.error('SW error:', e);
-    els.swStatus.innerHTML = '<span class="dot"></span>Falta sw.min.js (ver README)';
+    els.swStatus.innerHTML = '<span class="dot"></span>Falta sw.min.js';
     return false;
   }
 }
@@ -216,7 +494,7 @@ let queueSeq = 0;
 
 function renderQueue() {
   if (state.queue.length === 0) {
-    els.queue.innerHTML = '<div class="empty">La cola está vacía</div>';
+    els.queue.innerHTML = '<div class="empty">La cola está vacía, yera</div>';
     return;
   }
   els.queue.innerHTML = state.queue.map((q, i) => `
@@ -226,10 +504,10 @@ function renderQueue() {
         <div class="name" title="${q.name}">${q.name}</div>
         <div class="meta">${fmtSize(q.size)} · ${q.state}</div>
       </div>
-      <span class="state">${state.current === q ? '▶ Reproduciendo' : q.state}</span>
+      <span class="state">${q.state}</span>
       <div class="actions">
-        <button class="ghost sm" data-act="play" data-id="${q.id}" title="Reproducir">▶</button>
-        <button class="ghost sm" data-act="remove" data-id="${q.id}" title="Quitar">✕</button>
+        <button data-act="play" data-id="${q.id}" title="Reproducir">▶</button>
+        <button data-act="remove" data-id="${q.id}" title="Quitar">✕</button>
       </div>
     </div>
   `).join('');
@@ -264,7 +542,6 @@ function removeFromQueue(id) {
 }
 
 function addToQueue(source) {
-  // source: string (magnet o URL) o File (.torrent local)
   const id = ++queueSeq;
   const isFile = (typeof File !== 'undefined') && (source instanceof File);
   const displayName = isFile ? source.name : 'Obteniendo metadatos…';
@@ -325,9 +602,9 @@ function addToQueue(source) {
   };
 
   if (isFile) {
-    // Convertir File → ArrayBuffer (WebTorrent lo parsea como .torrent)
+    // FIX: WebTorrent espera Uint8Array, no ArrayBuffer
     source.arrayBuffer()
-      .then(buf => startTorrent(buf))
+      .then(buf => startTorrent(new Uint8Array(buf)))
       .catch(e => {
         item.state = 'Error';
         item.name = 'Archivo inválido';
@@ -344,8 +621,9 @@ function playNext() {
   const next = state.queue.find(q => q.file && q.state === 'En cola');
   if (!next) {
     els.overlay.classList.remove('hidden');
-    els.overlay.textContent = 'Cola vacía — añade otro torrent';
+    els.overlay.innerHTML = '<div><span class="icon">📺</span><div>Cola vacía — añade otro torrent</div></div>';
     els.nowPlaying.textContent = '— sin reproducción —';
+    els.nowPlaying.classList.remove('live');
     return;
   }
   playItem(next);
@@ -362,6 +640,7 @@ async function playItem(item) {
   state.current = item;
   item.state = 'Reproduciendo';
   els.nowPlaying.textContent = item.name;
+  els.nowPlaying.classList.add('live');
   renderQueue();
   els.subSelect.disabled = true;
   els.subSelect.innerHTML = '<option value="">— Buscando subtítulos… —</option>';
@@ -377,7 +656,7 @@ async function playItem(item) {
         await els.player.play().catch(e => {
           console.warn('Autoplay bloqueado:', e);
           els.overlay.classList.remove('hidden');
-          els.overlay.textContent = 'Pulsa ▶ para reproducir';
+          els.overlay.innerHTML = '<div><span class="icon">▶</span><div>Pulsa play para reproducir</div></div>';
         });
         els.overlay.classList.add('hidden');
       } else {
@@ -388,7 +667,7 @@ async function playItem(item) {
     }
   } catch (e) {
     els.overlay.classList.remove('hidden');
-    els.overlay.textContent = 'No se puede transmitir este torrent (necesitas sw.min.js y un códec compatible)';
+    els.overlay.innerHTML = '<div><span class="icon">⚠️</span><div>No se puede transmitir este torrent</div></div>';
     console.error(e);
     toast('Error: ' + e.message, 4000);
   }
@@ -434,9 +713,11 @@ async function attachTorrentSubtitle(file) {
     const vtt = /\.vtt$/i.test(file.name) ? text : srtToVtt(text);
     addSubtitleTrack(vtt, 'Torrent', 'es');
     els.subStatus.textContent = `Subtítulo del torrent aplicado: ${file.name}`;
+    els.subStatus.className = 'status ok';
   } catch (e) {
     console.error(e);
     els.subStatus.textContent = 'No se pudo leer el subtítulo del torrent';
+    els.subStatus.className = 'status err';
   }
 }
 
@@ -489,7 +770,7 @@ async function osLogin() {
       headers: {
         'Api-Key': state.osKey,
         'Content-Type': 'application/json',
-        'User-Agent': 'Onda TorrenTube v1.0',
+        'User-Agent': 'TorrenTube v1.0',
       },
       body: JSON.stringify({ username: state.osUser, password: state.osPass }),
     });
@@ -520,7 +801,7 @@ async function searchSubtitles(file) {
       headers: {
         'Api-Key': state.osKey,
         'Content-Type': 'application/json',
-        'User-Agent': 'Onda TorrenTube v1.0',
+        'User-Agent': 'TorrenTube v1.0',
       },
     });
     const data = await res.json();
@@ -565,7 +846,7 @@ els.subSelect.onchange = async () => {
     const headers = {
       'Api-Key': state.osKey,
       'Content-Type': 'application/json',
-      'User-Agent': 'Onda TorrenTube v1.0',
+      'User-Agent': 'TorrenTube v1.0',
     };
     if (token) headers['Authorization'] = 'Bearer ' + token;
 
@@ -692,7 +973,7 @@ document.addEventListener('keydown', e => {
 (async () => {
   await initSW();
   if (!state.swReady) {
-    els.overlay.textContent = 'Falta sw.min.js — descárgalo y súbelo al repo (ver instrucciones)';
+    els.overlay.innerHTML = '<div><span class="icon">⚠️</span><div>Falta sw.min.js — descárgalo y súbelo al repo</div></div>';
   }
   els.addStatus.textContent = state.swReady ? 'Listo. Pega un magnet o sube un .torrent.' : 'Motor no listo.';
   els.addStatus.className = state.swReady ? 'status ok' : 'status warn';
