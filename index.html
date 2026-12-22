@@ -360,7 +360,9 @@ video{width:100%;height:100%;display:block;background:#000}
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
 <script>
 // ============ CONFIG ============
-// Lista amplia de APIs MacCMS (más de 30 fuentes). Algunas pueden fallar; el código lo maneja.
+// Tu Worker de Cloudflare integrado
+const PROXY_WORKER = 'https://ttyera.cinigerman846.workers.dev/?url=';
+
 const APIS = [
   { name: '无尽资源', url: 'https://api.wujinapi.me/api.php/provide/vod' },
   { name: '旺旺短剧', url: 'https://wwzy.tv/api.php/provide/vod' },
@@ -430,35 +432,58 @@ function toast(msg, ms = 2800) {
   toast._t = setTimeout(() => els.toast.classList.remove('show'), ms);
 }
 
-// ============ FETCH con fallback a proxy CORS ============
-async function fetchJSON(url, timeoutMs = 8000) {
-  // 1) directo
+// Convierte http:// a https:// para evitar bloqueos de contenido mixto en GitHub Pages
+function toHttps(url) {
+  if (!url) return url;
+  if (location.protocol === 'https:' && url.startsWith('http://')) {
+    return url.replace('http://', 'https://');
+  }
+  return url;
+}
+
+// ============ FETCH con Worker de Cloudflare + fallbacks ============
+async function fetchJSON(url, timeoutMs = 12000) {
+  // 1) Intentar directo (si la API permite CORS, es lo más rápido)
   try {
     const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), timeoutMs);
+    const t = setTimeout(() => ctrl.abort(), 4000);
     const r = await fetch(url, { signal: ctrl.signal });
     clearTimeout(t);
     if (r.ok) return await r.json();
-  } catch (e) { /* CORS o red: probamos proxy */ }
+  } catch (e) { /* CORS o timeout: pasamos al Worker */ }
 
-  // 2) proxies públicos
-  const proxies = [
+  // 2) Tu Worker de Cloudflare (vía principal)
+  try {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), timeoutMs);
+    const r = await fetch(PROXY_WORKER + encodeURIComponent(url), { signal: ctrl.signal });
+    clearTimeout(t);
+    if (r.ok) {
+      const text = await r.text();
+      return JSON.parse(text);
+    }
+  } catch (e) {
+    console.warn('Worker falló para:', url, e.message);
+  }
+
+  // 3) Proxies públicos de emergencia
+  const fallbacks = [
     'https://api.allorigins.win/raw?url=' + encodeURIComponent(url),
     'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(url),
   ];
-  for (const p of proxies) {
+  for (const p of fallbacks) {
     try {
       const ctrl = new AbortController();
-      const t = setTimeout(() => ctrl.abort(), timeoutMs);
+      const t = setTimeout(() => ctrl.abort(), 8000);
       const r = await fetch(p, { signal: ctrl.signal });
       clearTimeout(t);
       if (r.ok) {
         const text = await r.text();
         return JSON.parse(text);
       }
-    } catch (e) { /* siguiente proxy */ }
+    } catch (e) { /* siguiente */ }
   }
-  throw new Error('Todas las vías fallaron para ' + url);
+  throw new Error('Todas las vías fallaron');
 }
 
 // ============ PARSEO DE LÍNEAS DE REPRODUCCIÓN ============
@@ -482,31 +507,38 @@ function parsePlayLines(item, apiName) {
   return lines;
 }
 
-// ============ BÚSQUEDA ============
+// ============ BÚSQUEDA EN LOTES ============
 async function searchAll(q) {
   state.searching = true;
   const okApis = [];
   const failApis = [];
-  const batches = await Promise.all(APIS.map(async api => {
-    try {
-      const url = api.url + '?ac=videolist&wd=' + encodeURIComponent(q) + '&pg=1';
-      const data = await fetchJSON(url);
-      if (data && Array.isArray(data.list)) {
-        okApis.push(api.name);
-        return { api: api.name, list: data.list };
-      }
-      failApis.push(api.name);
-      return null;
-    } catch (e) {
-      console.warn('API falló:', api.name, e.message);
-      failApis.push(api.name);
-      return null;
-    }
-  }));
+  const batchesData = [];
 
-  // Unir y deduplicar por nombre+año, agregando líneas de todas las APIs
+  // Procesamos en tandas de 8 para no saturar las conexiones al Worker
+  const CHUNK_SIZE = 8;
+  for (let i = 0; i < APIS.length; i += CHUNK_SIZE) {
+    const chunk = APIS.slice(i, i + CHUNK_SIZE);
+    const results = await Promise.all(chunk.map(async api => {
+      try {
+        const url = api.url + '?ac=videolist&wd=' + encodeURIComponent(q) + '&pg=1';
+        const data = await fetchJSON(url, 12000);
+        if (data && Array.isArray(data.list)) {
+          okApis.push(api.name);
+          return { api: api.name, list: data.list };
+        }
+        failApis.push(api.name);
+        return null;
+      } catch (e) {
+        failApis.push(api.name);
+        return null;
+      }
+    }));
+    batchesData.push(...results);
+  }
+
+  // Unir y deduplicar por nombre+año
   const map = new Map();
-  for (const batch of batches) {
+  for (const batch of batchesData) {
     if (!batch) continue;
     for (const item of batch.list) {
       const key = ((item.vod_name || '').toLowerCase() + '|' + (item.vod_year || '')).trim();
@@ -554,7 +586,7 @@ function renderResults() {
     return;
   }
   els.results.innerHTML = items.map((it, i) => {
-    const poster = it.vod_pic ? `<img src="${escapeHtml(it.vod_pic)}" onerror="this.style.display='none'" alt="" loading="lazy">` : '';
+    const poster = it.vod_pic ? `<img src="${escapeHtml(toHttps(it.vod_pic))}" onerror="this.style.display='none'" alt="" loading="lazy">` : '';
     const badge = it.vod_remarks ? `<span class="badge">${escapeHtml(it.vod_remarks)}</span>` : '';
     const meta = [];
     if (it.vod_year) meta.push(escapeHtml(it.vod_year));
@@ -589,7 +621,7 @@ function openDetail(idx) {
 
 function renderDetail(item) {
   const posterHtml = item.vod_pic
-    ? `<div class="detail-poster" style="background-image:url('${escapeHtml(item.vod_pic)}')"></div>`
+    ? `<div class="detail-poster" style="background-image:url('${escapeHtml(toHttps(item.vod_pic))}')"></div>`
     : `<div class="detail-poster"></div>`;
   const meta = [];
   if (item.vod_year) meta.push(`<span>📅 ${escapeHtml(item.vod_year)}</span>`);
@@ -632,7 +664,6 @@ function renderEpisodes(item, lineIdx) {
   const wrap = $('episodes');
   if (!line) { wrap.innerHTML = ''; return; }
   wrap.innerHTML = line.episodes.map((ep, i) => {
-    const title = `${item.vod_name} — ${ep.name}`;
     return `<div class="episode" data-e="${i}" title="${escapeHtml(ep.name)}">${escapeHtml(ep.name)}</div>`;
   }).join('');
 
@@ -658,8 +689,9 @@ function markEpisodePlaying(lineIdx, epIdx) {
 }
 
 // ============ REPRODUCCIÓN ============
-function playUrl(url, title) {
-  if (!url) return;
+function playUrl(rawUrl, title) {
+  if (!rawUrl) return;
+  const url = toHttps(rawUrl);
   const player = els.player;
   if (state.hls) { try { state.hls.destroy(); } catch {} state.hls = null; }
 
@@ -704,8 +736,9 @@ function playUrl(url, title) {
 let queueSeq = 0;
 
 function addToQueue({ url, title, source }) {
-  if (state.queue.some(q => q.url === url)) return;
-  const item = { id: ++queueSeq, url, title, source: source || '', state: 'En cola' };
+  const cleanUrl = toHttps(url);
+  if (state.queue.some(q => q.url === cleanUrl)) return;
+  const item = { id: ++queueSeq, url: cleanUrl, title, source: source || '', state: 'En cola' };
   state.queue.push(item);
   renderQueue();
 }
@@ -795,16 +828,16 @@ els.searchBtn.onclick = async () => {
   if (!q) return;
   els.detailCard.style.display = 'none';
   renderSkeleton();
-  els.searchStatus.textContent = `Buscando "${q}" en ${APIS.length} fuentes...`;
+  els.searchStatus.textContent = `Buscando "${q}" en ${APIS.length} fuentes vía Worker...`;
   els.searchStatus.className = 'status';
   els.searchBtn.disabled = true;
   try {
-    const { items, okApis, failApis } = await searchAll(q);
+    const { items, okApis } = await searchAll(q);
     state.results = items;
     renderResults();
     els.searchStatus.textContent = okApis.length > 0
       ? `✓ ${items.length} resultados · ${okApis.length}/${APIS.length} fuentes respondieron`
-      : '✗ Ninguna fuente respondió. Revisa tu conexión o inténtalo más tarde.';
+      : '✗ Ninguna fuente respondió. Intenta de nuevo en unos segundos.';
     els.searchStatus.className = okApis.length > 0 ? 'status ok' : 'status err';
   } catch (e) {
     els.searchStatus.textContent = 'Error: ' + e.message;
