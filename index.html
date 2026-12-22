@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -360,28 +360,31 @@ video{width:100%;height:100%;display:block;background:#000}
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
 <script>
 // ============ CONFIG ============
-const PROXY_WORKER = 'https://ttyera.cinigerman846.workers.dev/?url=';
+// Proxy principal: CORS.lol (alta disponibilidad, no bloqueado por APIs chinas)
+const PROXY_PRIMARY = 'https://api.cors.lol/?url=';
+// Proxy de respaldo: tu Worker de Cloudflare (por si acaso)
+const PROXY_BACKUP = 'https://ttyera.cinigerman846.workers.dev/?url=';
 
-// Lista filtrada de APIs MacCMS estables (todas HTTPS, todas con búsqueda funcional)
+// Lista de fuentes actualizada (basada en LibreTV y listas comunitarias 2026)
 const APIS = [
-  { name: '暴风资源', url: 'https://bfzyapi.com/api.php/provide/vod' },
-  { name: '非凡资源', url: 'https://cj.ffzyapi.com/api.php/provide/vod' },
-  { name: '量子资源', url: 'https://cj.lziapi.com/api.php/provide/vod' },
-  { name: '无尽资源', url: 'https://api.wujinapi.me/api.php/provide/vod' },
-  { name: '优酷资源', url: 'https://api.ukuapi88.com/api.php/provide/vod' },
-  { name: '光速资源', url: 'https://api.guangsuapi.com/api.php/provide/vod' },
-  { name: '如意资源', url: 'https://cj.rycjapi.com/api.php/provide/vod' },
-  { name: '极速资源', url: 'https://jszyapi.com/api.php/provide/vod' },
-  { name: '新狼资源', url: 'https://api.xinlangapi.com/xinlangapi.php/provide/vod' },
-  { name: '电影天堂', url: 'https://caiji.dyttzyapi.com/api.php/provide/vod' },
   { name: '360资源', url: 'https://360zy.com/api.php/provide/vod' },
-  { name: '红牛资源', url: 'https://www.hongniuzy2.com/api.php/provide/vod' },
-  { name: '索尼资源', url: 'https://suoniapi.com/api.php/provide/vod' },
-  { name: '茅台资源', url: 'https://caiji.maotaizy.cc/api.php/provide/vod' },
-  { name: '卧龙资源', url: 'https://wolongzyw.com/api.php/provide/vod' },
-  { name: '魔爪资源', url: 'https://mozhuazy.com/api.php/provide/vod' },
+  { name: '1080资源', url: 'https://api.1080zyku.com/inc/apijson.php' },
+  { name: '艾旦影视', url: 'https://lovedan.net/api.php/provide/vod' },
+  { name: '爱坤资源', url: 'https://ikunzyapi.com/api.php/provide/vod' },
+  { name: '百度资源', url: 'https://api.apibdzy.com/api.php/provide/vod' },
+  { name: '暴风资源', url: 'https://bfzyapi.com/api.php/provide/vod' },
+  { name: '电影天堂', url: 'https://caiji.dyttzyapi.com/api.php/provide/vod' },
+  { name: '非凡资源', url: 'https://cj.ffzyapi.com/api.php/provide/vod' },
+  { name: '光速资源', url: 'https://api.guangsuapi.com/api.php/provide/vod' },
   { name: '豪华资源', url: 'https://hhzyapi.com/api.php/provide/vod' },
+  { name: '红牛资源', url: 'https://www.hongniuzy2.com/api.php/provide/vod' },
+  { name: '极速资源', url: 'https://jszyapi.com/api.php/provide/vod' },
+  { name: '量子资源', url: 'https://cj.lziapi.com/api.php/provide/vod' },
+  { name: '如意资源', url: 'https://cj.rycjapi.com/api.php/provide/vod' },
   { name: '速播资源', url: 'https://subocaiji.com/api.php/provide/vod' },
+  { name: '新浪资源', url: 'https://api.xinlangapi.com/xinlangapi.php/provide/vod' },
+  { name: '最大资源', url: 'https://api.zuidapi.com/api.php/provide/vod' },
+  { name: 'U酷资源', url: 'https://api.ukuapi88.com/api.php/provide/vod' },
 ];
 
 // ============ ESTADO ============
@@ -427,50 +430,31 @@ function toHttps(url) {
   return url;
 }
 
-// ============ FETCH (Worker como vía principal + fallbacks) ============
+// ============ FETCH (CORS.lol principal + Worker respaldo) ============
 async function fetchJSON(url, timeoutMs = 8000) {
   const safeUrl = url.replace(/^http:\/\//i, 'https://');
-
-  // 1) Worker de Cloudflare (vía principal)
-  try {
-    const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), timeoutMs);
-    const r = await fetch(PROXY_WORKER + encodeURIComponent(safeUrl), { signal: ctrl.signal });
-    clearTimeout(t);
-    const text = await r.text();
-    let data;
-    try {
-      data = JSON.parse(text);
-    } catch {
-      throw new Error('Respuesta no es JSON');
-    }
-    // El Worker devuelve {error:...} cuando la fuente no dio JSON válido
-    if (data && data.error) throw new Error(data.error);
-    // Validar estructura MacCMS (algunas APIs devuelven list:null cuando no hay resultados)
-    if (data && Array.isArray(data.list)) return data;
-    if (data && data.list === null) return { list: [] };
-    throw new Error('Respuesta sin lista');
-  } catch (e) {
-    // Caer a proxies públicos de emergencia
-  }
-
-  // 2) Fallbacks públicos
-  const fallbacks = [
-    'https://api.allorigins.win/raw?url=' + encodeURIComponent(safeUrl),
-    'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(safeUrl),
+  const proxies = [
+    PROXY_PRIMARY + encodeURIComponent(safeUrl),
+    PROXY_BACKUP + encodeURIComponent(safeUrl),
   ];
-  for (const p of fallbacks) {
+
+  for (const proxyUrl of proxies) {
     try {
       const ctrl = new AbortController();
-      const t = setTimeout(() => ctrl.abort(), 8000);
-      const r = await fetch(p, { signal: ctrl.signal });
+      const t = setTimeout(() => ctrl.abort(), timeoutMs);
+      const r = await fetch(proxyUrl, { signal: ctrl.signal });
       clearTimeout(t);
-      if (!r.ok) continue;
+      if (!r.ok) continue; // Si el proxy devuelve 4xx/5xx, probamos el siguiente
       const text = await r.text();
+      // Verificar que no sea HTML (algunas APIs devuelven HTML de error)
+      if (text.trim().startsWith('<')) continue;
       const data = JSON.parse(text);
       if (data && Array.isArray(data.list)) return data;
       if (data && data.list === null) return { list: [] };
-    } catch (e) { /* siguiente */ }
+    } catch (e) {
+      // Timeout, error de red o JSON inválido: probamos el siguiente proxy
+      continue;
+    }
   }
   throw new Error('Todas las vías fallaron para: ' + safeUrl);
 }
@@ -502,8 +486,8 @@ async function searchAll(q) {
   const failApis = [];
   const batchesData = [];
 
-  // Tandas de 6 (coincide con el límite de conexiones por host del navegador)
-  const CHUNK_SIZE = 6;
+  // Tandas de 5 para no saturar los proxies
+  const CHUNK_SIZE = 5;
   for (let i = 0; i < APIS.length; i += CHUNK_SIZE) {
     const chunk = APIS.slice(i, i + CHUNK_SIZE);
     const results = await Promise.all(chunk.map(async api => {
